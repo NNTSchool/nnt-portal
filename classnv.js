@@ -727,11 +727,11 @@
     Promise.all([getFile("c" + S.unit + "_part", "part" + S.unit + ".json").then(function(b){ return JSON.parse(new TextDecoder().decode(b)); }), wrTrack(), syncP()]).then(function(r){
       S.P = r[0]; S.dict = false; S.cur = "lis"; S.L = {stage: 1, ei: 0, notes: {}, a2: {}, a3: {}, track: r[1]}; S.res = {}; S.pl = {}; S.fix = []; if (!S.t0) S.t0 = Date.now();
       var sv = stDone("lis") ? null : loadProg4();
-      if (sv && sv.L && sv.L.stage >= 1 && S.P.exercises[sv.L.ei || 0]){
+      if (sv && sv.L && sv.L.stage >= 1 && (sv.L.stage >= 4 || S.P.exercises[sv.L.ei || 0])){
         S.L = sv.L; S.L.track = r[1] || S.L.track; S.res = sv.res || {}; S.pl = sv.pl || {};
         Object.keys(S.pl).forEach(function(k){ if (k.charAt(0) === "x") delete S.pl[k]; });   /* an exam that was cut short gets its play back */
         S.fix = (sv.fix || []).map(function(id){ return S.P.exercises.filter(function(e){ return e.id === id; })[0]; }).filter(Boolean);
-        var g = S.L.stage; if (S.L.drill) return l4Drill(); if (g === 1) return l4Notes(); if (g === 2) return l4Answer(); if (g === 3) return l4Exam(); return l4Analysis();
+        var g = S.L.stage; if (S.L.drill) return l4DrillResume(sv.D); if (g === 1) return l4Notes(); if (g === 2) return l4Answer(); if (g === 3) return l4Exam(); return l4Analysis();
       }
       l4Intro();
     }).catch(function(){ page(top() + '<div class="card warn"><h2>This part is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = hub; });
@@ -749,6 +749,25 @@
     el("cb").onclick = hub; el("l4go").onclick = function(){ S.L.stage = 1; S.L.ei = 0; l4Notes(); };
   }
   function l4Head(){ var ex = S.P.exercises[S.L.ei]; setTimeout(saveProg4, 0); return top("Exit") + stgBar(S.L.stage) + '<div class="l4ph">Stage ' + (S.P.mock ? {1: 1, 3: 2, 4: 3}[S.L.stage] : S.L.stage) + ' of ' + (S.P.mock ? 3 : 4) + ' · recording ' + (S.L.ei + 1) + ' of ' + S.P.exercises.length + '</div><h2 style="margin:4px 0 0">' + esc(ex.id + " · " + ex.name) + '</h2>'; }
+  /* what the student has typed or ticked so far in an unsubmitted exercise is kept (this phone + server) and put back after a power cut */
+  function domSnap(root){
+    var on = [], sel = [];
+    [].forEach.call(root.querySelectorAll("button"), function(b, i){ if (b.classList.contains("on")) on.push(i); if (b.getAttribute("data-sel") === "1") sel.push(i); });
+    return {i: [].map.call(root.querySelectorAll("input,textarea"), function(x){ return x.value; }), on: on, sel: sel};
+  }
+  function domFill(root, d){
+    if (!d) return;
+    [].forEach.call(root.querySelectorAll("input,textarea"), function(x, i){ if (d.i && d.i[i] != null) x.value = d.i[i]; });
+    var bs = root.querySelectorAll("button");
+    (d.on || []).forEach(function(i){ if (bs[i]) bs[i].classList.add("on"); }); (d.sel || []).forEach(function(i){ if (bs[i]){ bs[i].classList.add("on"); bs[i].setAttribute("data-sel", "1"); } });
+    [].forEach.call(root.querySelectorAll(".pq"), function(q){ var h = q.querySelector(".l4in"); if (h && h.value) q.classList.add("done"); });
+  }
+  function keepAnswers(root, st, ex){
+    var L = S.L; if (L.cur && L.cur.st === st && L.cur.id === ex.id) domFill(root, L.cur.d);
+    function go(){ if (S.cur !== "lis" || !el("l4a") || el("l4a") !== root) return; L.cur = {st: st, id: ex.id, d: domSnap(root)}; saveProg4(); }
+    ["input", "click"].forEach(function(ev){ root.addEventListener(ev, function(){ clearTimeout(S.atm); S.atm = setTimeout(go, 500); }); });
+    root.addEventListener("focusout", function(){ clearTimeout(S.atm); go(); });
+  }
   function wc(s){ return (s.trim().match(/\S+/g) || []).length; }
   /* at least half of the questions must have an answer before a stage can be submitted */
   function l4Effort(ans, mid){
@@ -766,7 +785,7 @@
     l4Wire(ex, 0, "n" + ex.id, "Play it as many times as you need. You cannot skip ahead or rewind: that is the exam skill.");
     var ta = el("l4n"), nx = el("l4nx"), c = el("l4wc");
     function up(){ L.notes[ex.id] = ta.value; var w = wc(ta.value); c.innerHTML = '<b>' + w + '</b> / ' + ex.min + ' words at least'; nx.disabled = w < ex.min && !O.nofloor; c.classList.toggle("ok", w >= ex.min); }
-    ta.oninput = function(){ up(); clearTimeout(S.ntm); S.ntm = setTimeout(saveProg4, 1200); }; up(); ta.focus();
+    ta.oninput = function(){ up(); clearTimeout(S.ntm); S.ntm = setTimeout(saveProg4, 400); }; up(); ta.focus();
     window.addEventListener("pagehide", function(){ try { if (S.cur === "lis" && !S.dict) saveProg4(); } catch (e) {} });
     nx.onclick = function(){ stopAudio(); L.ei++; if (L.ei < S.P.exercises.length) l4Notes(); else if (S.P.mock){ L.stage = 3; L.ei = 0; l4Exam(); } else { L.stage = 2; L.ei = 0; l4Answer(); } };
   }
@@ -775,9 +794,9 @@
     page(l4Head() + '<div class="ins hlz"><span class="ii">🧠</span><div><small>STAGE 2 · ANSWER FROM YOUR NOTES</small><strong>No audio now. Use only your own notes to answer. You will not see the correct answers yet.</strong></div></div>'
       + '<div class="l4two"><div class="l4notes"><h3>Your notes</h3><div class="l4nt">' + esc(L.notes[ex.id] || "").replace(/\n/g, "<br>") + '</div></div><div class="l4ans" id="l4a"><div class="l4qh">' + esc(ex.say) + '</div>' + qWidget(ex) + '</div></div>'
       + '<div class="l4bar"><span class="wrm" id="l4m"></span><button class="go" id="l4ck">Check my answers</button></div><div id="cout"></div>');
-    el("cb").onclick = hub; qWire(el("l4a"), ex);
+    el("cb").onclick = hub; qWire(el("l4a"), ex); keepAnswers(el("l4a"), 2, ex);
     el("l4ck").onclick = function(){
-      var ans = qRead(el("l4a"), ex); if (!l4Effort(ans, "l4m")) return;
+      var ans = qRead(el("l4a"), ex); if (!l4Effort(ans, "l4m")) return; L.cur = null;
       var rows = qMark(ex, ans), g = rows.filter(function(r){ return r.ok; }).length; L.a2[ex.id] = {good: g, n: rows.length};
       var pct = Math.round(100 * g / rows.length), t = tier(pct);
       el("l4ck").remove(); el("l4a").classList.add("lk"); [].forEach.call(el("l4a").querySelectorAll("button,input"), function(x){ x.disabled = true; });
@@ -791,20 +810,22 @@
     var ex = S.P.exercises[S.L.ei], L = S.L, ie = L.track === "ie" || !!S.P.mock, lim = ie ? 1 : 2;
     page(l4Head() + '<div class="ins hlz"><span class="ii">⏱</span><div><small>' + (S.P.mock ? 'STAGE 2' : 'STAGE 3') + ' · EXAM CONDITIONS</small><strong>' + esc(ex.say) + ' The recording is played ' + (ie ? "once only" : "up to twice") + '. Your notes are hidden: answer while you listen.</strong></div></div>'
       + l4Player(ex) + '<div class="l4ans" id="l4a">' + qWidget(ex) + '</div><div class="l4bar"><span class="wrm"></span><button class="go" id="l4ck">Submit my answers</button></div><div id="cout"></div>');
-    el("cb").onclick = function(){ stopAudio(); hub(); }; qWire(el("l4a"), ex);
+    el("cb").onclick = function(){ stopAudio(); hub(); }; qWire(el("l4a"), ex); keepAnswers(el("l4a"), 3, ex);
     l4Wire(ex, lim, "x" + ex.id, "You cannot skip or rewind. " + (ie ? "One play only, exactly like the real test." : "You can play it twice."));
     el("l4ck").onclick = function(){
-      stopAudio(); var ans = qRead(el("l4a"), ex); if (!l4Effort(ans)) return;
+      stopAudio(); var ans = qRead(el("l4a"), ex); if (!l4Effort(ans)) return; L.cur = null;
       var rows = qMark(ex, ans), g = rows.filter(function(r){ return r.ok; }).length;
       L.a3[ex.id] = {ans: ans, rows: rows, good: g, n: rows.length}; S.res[ex.id] = {good: g, n: rows.length, miss: rows.filter(function(r){ return !r.ok; }).map(function(r){ return r.n - 1; })};
       L.ei++; if (L.ei < S.P.exercises.length){ l4ExamGap(); } else { L.stage = 4; l4Analysis(); }
     };
   }
   function l4ExamGap(){
+    saveProg4();
     page(top("Exit") + stgBar(3) + '<div class="brk" style="padding:34px 0"><div class="bk good"><div class="be">✅</div><h1 class="bh">Answers locked</h1><p class="sub">Recording ' + S.L.ei + ' of ' + S.P.exercises.length + ' is submitted. You will see the results in the analysis at the end. Get ready for the next recording.</p></div><button class="go" id="l4nx" style="margin-top:20px">Next recording →</button></div>');
     el("cb").onclick = hub; el("l4nx").onclick = l4Exam;
   }
   function l4Analysis(){
+    saveProg4();
     var L = S.L, g = 0, n = 0, rows = "", g2 = 0;
     S.P.exercises.forEach(function(e, i){ var r = L.a3[e.id], a2 = L.a2[e.id]; g += r.good; n += r.n; g2 += a2 ? a2.good : 0; var pc = Math.round(100 * r.good / r.n);
       rows += '<div class="rc ' + (r.good < r.n ? "b" : "g") + '"><span class="rn">' + (i + 1) + '</span><div><b>' + esc(e.name) + '</b><small style="color:#bcd0ff">Exam ' + r.good + ' of ' + r.n + ' · ' + pc + '% · from notes ' + (a2 ? a2.good + ' of ' + a2.n : "–") + '</small></div><i>' + (r.good < r.n ? "✖" : "✔") + '</i></div>'; });
@@ -822,6 +843,7 @@
     return h;
   }
   function l4Review(){
+    saveProg4();
     var L = S.L, ex = S.P.exercises[L.ri], r = L.a3[ex.id], last = L.ri + 1 >= S.P.exercises.length, h = "";
     r.rows.forEach(function(w){
       h += '<div class="l4rv ' + (w.ok ? "g" : "b") + '"><div class="l4rh"><b class="qn">' + w.n + '</b><span>' + esc(w.text) + '</span><i>' + (w.ok ? "✔" : "✖") + '</i></div>'
@@ -848,6 +870,21 @@
     l4Pass();
   }
   /* one pass over everything still wrong: no answer is revealed while it runs, every answer is locked */
+  function l4DrillResume(D){
+    var L = S.L;
+    function item(a){ var ex = S.P.exercises.filter(function(e){ return e.id === a[0]; })[0], r = ex && L.a3[ex.id], w = r && r.rows.filter(function(x){ return x.n === a[1]; })[0]; return ex && w ? {ex: ex, w: w} : null; }
+    function items(l){ return (l || []).map(item).filter(Boolean); }
+    if (!D || !D.dq) return l4Drill();
+    L.dq = items(D.dq); L.dn = D.dn || L.dq.length; L.dfix = D.dfix || 0; L.tries = D.tries || 0; L.try = D["try"] || {};
+    if (!L.dq.length) return l4DrillEnd();
+    if (D.pq && D.pq.length){
+      L.pq = items(D.pq); L.pi = Math.min(D.pi || 0, L.pq.length);
+      L.pr = (D.pr || []).slice(0, L.pi).map(function(r){ var it = item([r[0], r[1]]); return it ? {it: it, ok: !!r[2], said: r[3] || ""} : null; }).filter(Boolean);
+      if (L.pi >= L.pq.length){ if (D.re) L.re = L.pr; return l4RoundEnd(); }
+      return l4DrillQ();
+    }
+    l4Pass();
+  }
   function l4Pass(){ var L = S.L; L.pq = L.dq.slice(); L.pi = 0; L.pr = []; l4DrillQ(); }
   function l4DrillQ(){
     var L = S.L;
@@ -871,7 +908,7 @@
       else { ans = qRead(root, {kind: "fix", qs: [ex.qs[w.n - 1]]}); if (!l4Effort(ans, "l4m")) return; var mk = qMark({kind: "fix", qs: [ex.qs[w.n - 1]]}, ans)[0]; ok = mk.ok; said = mk.said; }
       stopAudio(); L = S.L; L.pr.push({it: it, ok: ok, said: said}); L.tries = (L.tries || 0) + 1; L.try[ex.id + ":" + w.n] = (L.try[ex.id + ":" + w.n] || 0) + 1;
       var m = el("l4m"); m.className = "wrm"; m.textContent = "🔒 Answer locked."; [].forEach.call(root.querySelectorAll("button,input"), function(x){ x.disabled = true; });
-      var b = el("l4ck"); b.textContent = L.pi + 1 < L.pq.length ? "Next →" : "Finish the round →"; b.onclick = function(){ L.pi++; l4DrillQ(); };
+      saveProg4(); var b = el("l4ck"); b.textContent = L.pi + 1 < L.pq.length ? "Next →" : "Finish the round →"; b.onclick = function(){ L.pi++; saveProg4(); l4DrillQ(); };
     };
   }
   /* end of a round: one full review of what is still wrong, with the sentence from the script */
@@ -880,7 +917,7 @@
     if (L.re !== L.pr){ L.re = L.pr; L.dfix = (L.dfix || 0) + won.length;
       L.dq = L.dq.filter(function(it){ return !won.some(function(r){ return r.it === it; }); }); }
     var pct = Math.round(l4Run() * 100), t = tier(pct), left = L.dq.length, ok = pct >= L4MIN, rnd = L.rounds || 1;
-    flushLog("lis", {first: L.first, fr: rnd, dtry: L.tries || 0, now: pct});
+    flushLog("lis", {first: L.first, fr: rnd, dtry: L.tries || 0, now: pct}); saveProg4();
     var h = lost.map(function(r){ var w = r.it.w;
       return '<div class="l4rv b"><div class="l4rh"><b class="qn">' + w.n + '</b><span>' + esc(r.it.ex.id + " · " + w.text) + '</span><i>✖</i></div>'
         + '<div class="l4ro"><small>You wrote</small><s>' + esc(r.said || "(empty)") + '</s><small>Correct</small><strong>' + esc(w.right) + '</strong></div>'
@@ -891,11 +928,12 @@
       + (!left ? '' : ok ? '<div class="card" style="margin:12px 0 4px;text-align:center"><b>You reached ' + L4MIN + '%!</b> You can move on, or keep going to 100%.</div>' : '<div class="card warn" style="margin:12px 0 4px;text-align:center"><b>You need ' + L4MIN + '% to move on.</b> You are at ' + pct + '%. Read every mistake above. The next round only asks what is still wrong.</div>')
       + (!left ? '<button class="go" id="l4nx" style="margin-top:14px">Continue →</button>' : '<button class="go fixgo" id="l4mo" style="margin-top:14px;font-size:19px">' + (ok ? '🏆 Reach 100%: win the last ' + left + ' back →' : '🛠 Next round: win back the ' + left + ' left →') + '</button>' + (ok ? '<button class="pill" id="l4fin" style="margin-top:10px;width:100%;padding:14px">Continue to the reading part →</button>' : '')));
     el("cb").onclick = hub;
-    if (el("l4mo")) el("l4mo").onclick = function(){ L.rounds = rnd + 1; l4Pass(); };
+    if (el("l4mo")) el("l4mo").onclick = function(){ L.rounds = rnd + 1; l4Pass(); saveProg4(); };
     if (el("l4fin")) el("l4fin").onclick = function(){ listeningDone(l4RoundEnd); };
     if (el("l4nx")) el("l4nx").onclick = l4DrillEnd;
   }
   function l4DrillEnd(){
+    saveProg4();
     page(top("Exit") + '<div class="brk"><div class="bk good"><div class="be">🏆</div><h1 class="bh">100%! Perfect!</h1><p class="sub">You fixed every mistake from the exam. That is exactly how listening scores go up.</p></div><button class="go" id="l4nx" style="margin-top:20px">Finish the listening →</button></div>');
     el("cb").onclick = hub; el("l4nx").onclick = function(){ listeningDone(l4DrillEnd); };
   }
@@ -1625,8 +1663,14 @@ function NNTcoach(text, r, o){
   function prog4Key(){ return "nnt_clsprog4_" + ((O && O.name) || "") + "_" + S.unit; }
   function saveProg4(){
     if (S.dict || !S.L || !S.P || S.cur !== "lis") return;
-    var L2 = {}; Object.keys(S.L).forEach(function(k){ if (["dq", "di", "dn", "dfix", "try", "pq", "pi", "pr", "tries"].indexOf(k) < 0) L2[k] = S.L[k]; });
-    var snap = {v: 4, L: L2, res: S.res || {}, pl: S.pl || {}, fix: (S.fix || []).map(function(e){ return e.id; }), at: Date.now()};
+    var L2 = {}; Object.keys(S.L).forEach(function(k){ if (["dq", "di", "dn", "dfix", "try", "pq", "pi", "pr", "tries", "re", "ri"].indexOf(k) < 0) L2[k] = S.L[k]; });
+    var D = null;
+    if (S.L.drill){
+      var ids = function(a){ return (a || []).map(function(it){ return [it.ex.id, it.w.n]; }); }, pr = S.L.pr || [];
+      D = {dq: ids(S.L.dq), dn: S.L.dn || 0, dfix: S.L.dfix || 0, tries: S.L.tries || 0, "try": S.L.try || {}, pq: ids(S.L.pq), pi: (S.L.pi || 0) + (pr.length > (S.L.pi || 0) ? 1 : 0),
+        pr: pr.map(function(r){ return [r.it.ex.id, r.it.w.n, r.ok ? 1 : 0, r.said || ""]; }), re: S.L.re === S.L.pr && !!S.L.pr};
+    }
+    var snap = {v: 4, L: L2, D: D, res: S.res || {}, pl: S.pl || {}, fix: (S.fix || []).map(function(e){ return e.id; }), at: Date.now()};
     try { localStorage.setItem(prog4Key(), JSON.stringify(snap)); } catch (e) {}
     flushLog("lis", {prog4: snap});
   }
