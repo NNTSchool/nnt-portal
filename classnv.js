@@ -988,7 +988,7 @@
     }).then(function(D){
       if (D.passes) D = twoPrep(D); else if (D.parts && D.twoPass){ D.pmins = Math.round((D.mins || 40) / 2); D.parts.forEach(function(p){ if (p.ieP){ (p.ieP.q || []).forEach(function(q){ if (q.t === "sl") q.lst = p.ieP.sl.list; if (q.t === "se") q.lst = p.ieP.se.list; if ((q.t === "sm" || q.t === "sl") && !q.q) q.q = "Summary, gap (" + q.n + ")"; }); p.qs = p.qs.concat(p.ieP.q); } }); }
       S.R = {D: D, ans: {}, first: null, second: null, t0: Date.now(), phase: 0, step: "test", mist: 0};
-      var dr = loadDraft("read"), st0 = "test"; if (dr && dr.x && Date.now() - (dr.at || 0) < 12 * 3600 * 1000){ if (dr.x.t0) S.R.t0 = dr.x.t0; S.R.ans = dr.x.ans || {}; st0 = dr.x.step || "test"; S.R.mist = dr.x.mist || 0; S.R.rounds = dr.x.rr || 0;
+      var dr = loadDraft("read"), st0 = "test"; if (dr && dr.x && Date.now() - (dr.at || 0) < 12 * 3600 * 1000){ if (dr.x.t0) S.R.t0 = dr.x.t0 + awayShift(dr.x.t0, dr.at); S.R.ans = dr.x.ans || {}; st0 = dr.x.step || "test"; S.R.mist = dr.x.mist || 0; S.R.rounds = dr.x.rr || 0;
         if (D.twoPass){ S.R.pd = dr.x.pd || {}; S.R.sg = dr.x.sg || []; S.R.only = (dr.x.only === undefined ? null : dr.x.only); } }
       if (st0 === "vocab" || st0 === "quiz"){ S.R.last = {bad: new Array(Math.max(1, S.R.mist)), good: [], ans: {}}; S.R.first = S.R.last; S.R.ans = {}; rdVocab(); return; }
       if (st0 === "retake"){ S.R.first = {bad: new Array(Math.max(1, S.R.mist)), good: [], ans: {}}; S.R.hl = true; S.R.step = "retake"; if (D.twoPass && (S.R.only == null || S.R.only < 0)) S.R.only = rdNextIdx(); rdTest(true); }
@@ -1022,8 +1022,8 @@
   }
   function rdTimer(){
     if (S.bt) clearInterval(S.bt);
-    var t0 = S.R.t0, lim = ((S.R.D.twoPass && S.R.only != null && S.R.only >= 0) ? S.R.D.pmins : S.R.D.mins) * 60;
-    function tk(){ var e = el("rtm"); if (!e){ clearInterval(S.bt); return; } var s = (Date.now() - t0) / 1000, left = lim - s;
+    var lim = ((S.R.D.twoPass && S.R.only != null && S.R.only >= 0) ? S.R.D.pmins : S.R.D.mins) * 60;
+    function tk(){ var e = el("rtm"); if (!e){ clearInterval(S.bt); return; } var s = (Date.now() - S.R.t0) / 1000, left = lim - s;
       if (left >= 0){ e.textContent = "⏱ " + mmss(left); e.classList.remove("late"); } else { e.textContent = "⏱ +" + mmss(-left); e.classList.add("late"); } }
     tk(); S.bt = setInterval(tk, 500);
   }
@@ -1270,7 +1270,7 @@
     Promise.all([wrLoad(), wrTrack(), syncP(), teacherFlag()]).then(function(r){
       var FB = r[0], tr = r[1], P = FB.ESSAY[tr];
       S.W = {need: tr === "ml" ? 180 : 250, FB: FB, P: P, tr: tr, ideas: [-1, -1], own: ["", ""], text: "", att: [], t0: Date.now(), mins: tr === "ml" ? 30 : 40};
-      var dw = loadDraft("write"); if (dw && dw.x && Date.now() - (dw.at || 0) < 12 * 3600 * 1000){ if (dw.x.t0) S.W.t0 = dw.x.t0; if (dw.x.ideas) S.W.ideas = dw.x.ideas; if (dw.x.own) S.W.own = dw.x.own; if (dw.x.text) S.W.text = dw.x.text; }
+      var dw = loadDraft("write"); if (dw && dw.x && Date.now() - (dw.at || 0) < 12 * 3600 * 1000){ if (dw.x.t0) S.W.t0 = dw.x.t0 + awayShift(dw.x.t0, dw.at); if (dw.x.ideas) S.W.ideas = dw.x.ideas; if (dw.x.own) S.W.own = dw.x.own; if (dw.x.text) S.W.text = dw.x.text; }
       var back = false;
       if (dw && dw.x && Date.now() - (dw.at || 0) < 12 * 3600 * 1000 && dw.x.att && dw.x.att.length){ try { S.W.att = dw.x.att.map(wrRebuild); back = true; } catch (e) { S.W.att = []; } }
       if (back){ var la = S.W.att[S.W.att.length - 1], mid = dw.x.text && dw.x.text.trim() && dw.x.text !== la.text; S.W.mode = "fb"; if (mid){ S.W.text = dw.x.text; wrRewrite(dw.x.text); } else wrFeedback(); }
@@ -1284,6 +1284,11 @@
     A.forEach(function(a, i){ var d = i ? a.sc - A[i - 1].sc : 0; h += '<span class="' + (i === A.length - 1 && S.W.mode === "fb" ? "cu" : "dn") + '">' + (i ? "↻ Rewrite " + i : "✓ Feedback") + ' · ' + a.sc + (i ? (d >= 0 ? " ▲" + d : " ▼" + Math.abs(d)) : "") + '</span>'; });
     if (S.W.mode === "rw" || S.W.mode === "first" && A.length) h += '<span class="cu">↻ Rewrite ' + A.length + '</span>';
     return h + '</div>';
+  }
+  /* a clock restored from a draft: add the time the page was closed or the power was off (since the last beat on this device) */
+  function awayShift(t0, at){
+    if (!t0 || !S.loadAt || t0 >= S.loadAt) return 0;
+    var b = S.prevBeat || at || 0; if (!b) return 0; var g = Date.now() - b; return g > 0 ? g : 0;
   }
   function wrTimer(){
     if (S.bt) clearInterval(S.bt); var W = S.W, lim = W.mins * 60;
@@ -1577,6 +1582,18 @@ function NNTcoach(text, r, o){
   var FLOOR = {lis: 1800, read: 0, write: 1200}, SHOWF = {}, SNAME = {lis: "listening", read: "reading", write: "writing"};
   function trk(){
     if (S.trkOn) return; S.trkOn = true; S.tm = {}; S.srv = {}; S.act = Date.now(); S.pend = {};
+    /* the stage clocks run only while the student is really here: time offline, asleep, or with the page closed (power cut) is never counted */
+    var bk = "nnt_beat_" + ((O && O.name) || ""); S.loadAt = Date.now(); S.prevBeat = 0; try { S.prevBeat = +localStorage.getItem(bk) || 0; } catch (e) {}
+    S.lastBeat = Date.now();
+    function shiftClk(g){ if (S.R && S.R.t0) S.R.t0 += g; if (S.W){ if (S.W.t0) S.W.t0 += g; if (S.W.dr && S.W.dr.t0) S.W.dr.t0 += g; } if (S.t0) S.t0 += g; }
+    function putBeat(){ try { localStorage.setItem(bk, String(Date.now())); } catch (e) {} }
+    setInterval(function(){
+      var n = Date.now(), g = n - S.lastBeat; S.lastBeat = n; if (g < 0) g = 0;
+      S.offl = (typeof navigator !== "undefined" && navigator.onLine === false);
+      if (S.offl || (g > 3000 && document.visibilityState === "visible")) shiftClk(g);
+      putBeat();
+    }, 1000);
+    window.addEventListener("pagehide", putBeat);
     ["mousemove", "keydown", "mousedown", "touchstart", "scroll"].forEach(function(ev){ document.addEventListener(ev, function(){ S.act = Date.now(); }, true); });
     function ping(){ if (document.visibilityState !== "visible" || !O.tok) return; try { Promise.resolve(R("nv_class_ping", {tok: O.tok, u: S.unit || 0, cur: S.cur || "hub"})).catch(function(){}); } catch (x) {} }
     setInterval(ping, 45000); setTimeout(ping, 2500);
@@ -1603,7 +1620,7 @@ function NNTcoach(text, r, o){
     window.addEventListener("beforeunload", function(e){ if (S.cur && ["lis", "read", "write"].indexOf(S.cur) >= 0 && !stDone(S.cur) && !O.nofloor){ e.preventDefault(); e.returnValue = ""; } });
     setInterval(lvSend, 20000);
     setInterval(function(){
-      if (!S.cur || document.visibilityState !== "visible" || Date.now() - S.act > 120000) return;
+      if (!S.cur || document.visibilityState !== "visible" || S.offl || Date.now() - S.act > 120000) return;
       var k = S.unit + ":" + S.cur; S.tm[k] = (S.tm[k] || 0) + 1; S.pend[k] = (S.pend[k] || 0) + 1;
       if (S.pend[k] >= 30) flushLog(S.cur);
     }, 1000);
