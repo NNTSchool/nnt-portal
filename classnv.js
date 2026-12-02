@@ -1347,7 +1347,7 @@
   }
   function aiMark(){
     var P = window.PORTAL, Wd = S.W; if (!P || !O || !O.tok || !window.AbortController) return Promise.resolve(null);
-    var prev = Wd.att.length ? Wd.att[Wd.att.length - 1] : null, ctl = new AbortController(), t = setTimeout(function(){ ctl.abort(); }, 60000);
+    var prev = Wd.att.length ? Wd.att[Wd.att.length - 1] : null, ctl = new AbortController(), t = setTimeout(function(){ ctl.abort(); }, 95000);
     var sc = function(r){ return Wd.tr === "ml" ? {ta: r.m75.ta, cc: r.m75.cc, gr: r.m75.gr, lr: r.m75.lr, total: r.m75.total} : {ta: r.ta, cc: r.cc, gr: r.gr, lr: r.lr, total: r.total}; };
     return fetch(P.URL + "/functions/v1/essay-check", {method: "POST", signal: ctl.signal, headers: {"Content-Type": "application/json", "apikey": P.KEY},
       body: JSON.stringify({tok: O.tok, u: S.unit, track: Wd.tr, topic: Wd.P.q, text: Wd.text, units: (Wd.FB.CHUNKS || []).map(function(c){ return c[0]; }), prev: prev ? {text: prev.text, scores: sc(prev.W), nraw: prev.ai && prev.ai.nraw} : null, hist: aiHist()})})
@@ -1370,7 +1370,7 @@
       W.busy = false; W.att.push({W: r, sc: wrScore(r, W.tr), text: W.text, ai: ai || null, aiErr: ai ? "" : (window.__aiErr || "")}); W.mode = "fb"; try { wrSaveAtt(); } catch (e) {} wrFeedback();
     }
     if (r.empty || r.tooShort || r.junk || O.nofloor && !/[a-z]/i.test(W.text)) return done(null);
-    W.busy = true; var b = el("wck"); if (b){ b.disabled = true; b.textContent = "Marking your essay… this takes up to a minute"; }
+    W.busy = true; var b = el("wck"); if (b){ b.disabled = true; b.textContent = "Marking your essay… this takes a minute or two"; }
     aiMark().then(done);
   }
   /* the tailored coaching written for this student's own essay by the AI marker */
