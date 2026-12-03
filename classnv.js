@@ -738,7 +738,7 @@
   }
 
   /* ---------- Full listening mock (Units 15-20): the exam itself runs in mockexam.js ---------- */
-  var MOCKU = {15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};
+  var MOCKU = {14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};
   function mockKey(){ return "nnt_clsmock_" + ((O && O.name) || "") + "_" + S.unit; }
   function mockAudio(a){
     S.au = S.au || {}; if (S.au[a.fid]) return Promise.resolve(S.au[a.fid]);

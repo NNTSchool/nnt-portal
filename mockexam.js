@@ -84,6 +84,10 @@ function MockExam(cfg){
       else if (b.t === "mc"){
         h += '<div class="mc"><div class="q"><span class="nb">' + b.n + '</span>' + esc(b.q) + '</div>' + b.o.map(function(o, i){ var L = String.fromCharCode(65 + i); return '<label><input type="radio" name="q' + b.n + '" data-n="' + b.n + '" value="' + L + '"' + (S.ans[b.n] === L ? " checked" : "") + '><span><b>' + L + '</b>&nbsp; ' + esc(o) + '</span></label>'; }).join("") + '</div>';
         lab(b.n, b.q); }
+      else if (b.t === "multi1"){
+        var g1 = "x" + b.n, cur1 = S.ans["m" + g1] || [];
+        h += '<div class="mc" data-g="' + g1 + '"><div class="q"><span class="nb">' + b.n + '</span>' + esc(b.q) + ' <span class="mut">(choose ' + b.pick + ')</span></div>' + b.o.map(function(o, i){ var L = String.fromCharCode(65 + i); return '<label><input type="checkbox" data-g="' + g1 + '" data-max="' + b.pick + '" value="' + L + '"' + (cur1.indexOf(L) > -1 ? " checked" : "") + '><span><b>' + L + '</b>&nbsp; ' + esc(o) + '</span></label>'; }).join("") + '</div>';
+        lab(b.n, b.q); }
       else if (b.t === "multi"){
         var gi = b.n.join("-"), cur = S.ans["m" + gi] || [];
         h += '<div class="mc" data-g="' + gi + '"><div class="q"><span class="nb">' + b.n[0] + '–' + b.n[b.n.length - 1] + '</span>' + esc(b.q) + ' <span class="mut">(choose ' + b.n.length + ')</span></div>' + b.o.map(function(o, i){ var L = String.fromCharCode(65 + i); return '<label><input type="checkbox" data-g="' + gi + '" data-max="' + b.n.length + '" value="' + L + '"' + (cur.indexOf(L) > -1 ? " checked" : "") + '><span><b>' + L + '</b>&nbsp; ' + esc(o) + '</span></label>'; }).join("") + '</div>';
@@ -113,6 +117,7 @@ function MockExam(cfg){
   }
   function isAns(n){
     if (grOf[n] != null && K[n].multi){ return (S.ans["m" + K[n].multi] || []).length > 0; }
+    if (K[n] && K[n].m1){ return (S.ans["m" + K[n].m1] || []).length > 0; }
     var v = S.ans[n]; return v != null && String(v).trim() !== "";
   }
   function refreshNav(){
@@ -126,7 +131,10 @@ function MockExam(cfg){
     var seen = {};
     N.forEach(function(n){
       var k = K[n], said = "", ok = false, right = k.a.join(" / ");
-      if (k.multi){
+      if (k.m1){
+        var ch1 = (S.ans["m" + k.m1] || []).slice().sort(); said = ch1.join(", "); right = k.a.join(", ");
+        ok = ch1.length === k.a.length && ch1.join(",") === k.a.slice().sort().join(",");
+      } else if (k.multi){
         var chosen = S.ans["m" + k.multi] || [], gq = K[n].group;
         said = chosen.join(", ");
         ok = chosen.indexOf(k.a[0]) > -1;
@@ -246,7 +254,7 @@ function MockExam(cfg){
     var pct = Math.round(100 * res.score / res.total), col = pct >= 80 ? "#12805c" : pct >= 60 ? "#d98e04" : "#c62828", can = !S.retook;
     setHTML(topbar("Result") + '<div class="wrap"><h1 style="text-align:center">Your listening result</h1>'
       + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
-      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie ? '<div class="cd"><b>' + band(res.score) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
+      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie && res.total === 40 ? '<div class="cd"><b>' + band(res.score) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
       + (can ? '<div style="text-align:center;margin:22px 0 8px"><p class="mut" style="margin:0 0 10px">You have <b>one</b> chance to take the exam again before you see the explanations. Your best mark counts.</p><div style="margin-bottom:8px"><span style="display:inline-block;background:#ffd84d;color:#3b2d00;font-weight:800;font-size:13px;letter-spacing:.3px;border-radius:999px;padding:5px 14px;box-shadow:0 2px 8px rgba(255,190,0,.5)">⭐ TEACHER RECOMMENDS</span></div><button class="go" id="mxrt" style="font-size:19px;padding:15px 34px;background:#12805c;box-shadow:0 6px 18px rgba(18,128,92,.4)">🔥 Retake the exam and beat my score</button></div>'
         + '<div style="text-align:center;margin-top:26px"><button id="mxmv" style="background:none;border:0;color:#8a94ab;font-size:12px;text-decoration:underline;cursor:pointer">No retake: move on and see the explanations</button></div>'
         : '<div style="text-align:center;margin:22px 0 8px"><p class="mut">The retake is used. Your best mark is kept.</p><button class="go" id="mxmv">See the explanations →</button></div>') + '</div>');
@@ -264,7 +272,7 @@ function MockExam(cfg){
     }
     setHTML(topbar("Explanations") + '<div class="wrap"><h1 style="text-align:center">Explanations</h1>'
       + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
-      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie ? '<div class="cd"><b>' + band(res.score) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
+      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie && res.total === 40 ? '<div class="cd"><b>' + band(res.score) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
       + (ie ? '<div class="rvp"><b>🎧 Review audio</b><audio id="ra" controls preload="none"></audio><span class="mut">Free to play, pause and jump. Press a time to hear the sentence.</span></div>' : '')
       + (cfg.onExit ? '<div style="text-align:center;margin:14px 0 4px"><button class="go" id="mxexit">Finish listening ✔</button></div>' : '') + '<div style="margin:12px 0"><button class="pill on" id="fa">All questions</button> <button class="pill" id="fm">Mistakes only (' + (res.total - res.score) + ')</button></div><div id="rl">' + list() + '</div></div>');
     function bind(){ [].forEach.call(R.querySelectorAll("[data-seek]"), function(b){ b.onclick = function(){ var a = $("ra"); recUrl(0).then(function(u){ if (!a.src) a.src = u; var go = function(){ a.currentTime = +b.getAttribute("data-seek") - 3; a.play(); }; if (a.readyState > 0) go(); else { a.onloadedmetadata = go; a.load(); } }); }; }); }
@@ -275,8 +283,9 @@ function MockExam(cfg){
   }
 
   /* ---------- derive multi-answer keys ---------- */
+  cfg.parts.forEach(function(p){ p.blocks.forEach(function(b){ if (b.t === "multi1") K[b.n].m1 = "x" + b.n; }); });
   GR.forEach(function(g2){ g2.forEach(function(n){ K[n].multi = g2.join("-"); K[n].group = g2; }); });
-  cfg.parts.forEach(function(p){ if (!p.qs){ p.qs = []; p.blocks.forEach(function(b){ var m = JSON.stringify(b).match(/\{\{\d+\}\}/g) || []; m.forEach(function(x){ p.qs.push(+x.replace(/\D/g, "")); }); if (b.n && !Array.isArray(b.n)) p.qs.push(b.n); if (b.n && Array.isArray(b.n)) b.n.forEach(function(n){ p.qs.push(n); }); if (b.r) b.r.forEach(function(r){ p.qs.push(r[0]); }); }); p.qs.sort(function(a, b){ return a - b; }); } });
+  cfg.parts.forEach(function(p){ if (!p.qs){ p.qs = []; p.blocks.forEach(function(b){ var m = JSON.stringify(b).match(/\{\{\d+\}\}/g) || []; m.forEach(function(x){ p.qs.push(+x.replace(/\D/g, "")); }); if (b.n && !Array.isArray(b.n)) p.qs.push(b.n); if (b.n && Array.isArray(b.n)) b.n.forEach(function(n){ p.qs.push(n); }); if (b.r && b.t === "match") b.r.forEach(function(r){ p.qs.push(r[0]); }); }); p.qs = p.qs.filter(function(n, i, arr){ return typeof n === "number" && K[n] && arr.indexOf(n) === i; }); p.qs.sort(function(a, b){ return a - b; }); } });
   return {start: intro, state: S, destroy: function(){ try { clearT(); stopAudio(); } catch (x) {} }, showResult: function(r, retook, explainNow){ S.done = true; S.result = r; S.best = r; S.retook = !!retook; S.stage = "result"; result(r, explainNow); }, skip: function(){ if (A && A.duration && isFinite(A.duration)) A.currentTime = Math.max(0, A.duration - 4); }};
 }
 g.MockExam = MockExam;
