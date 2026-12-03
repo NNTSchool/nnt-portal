@@ -1,0 +1,283 @@
+/* NNT full listening mock engine. One engine for both tracks.
+   IELTS  : one recording, four sections on four pages, the student may move between pages while the audio runs. One play, no pause, no position bar.
+   MULTI  : six recordings, one page per recording. Each file is played once (it already holds both plays). A 10-second interval comes before every next file.
+   Flow   : intro -> notes (sound only) -> exam -> result and analysis. */
+(function(g){
+"use strict";
+var BANDS = [[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1]];
+function band(n){ for (var i = 0; i < BANDS.length; i++) if (n >= BANDS[i][0]) return BANDS[i][1]; return 0; }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function norm(s){ return String(s == null ? "" : s).toLowerCase().replace(/[‘’`´]/g, "'").replace(/-/g, " ").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
+function mmss(t){ t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+
+var CSS = ''
++ '.mx{--ink:#18233f;--mut:#62708f;--line:#d5dbe8;--acc:#c8102e;--blue:#1f4fbf;--soft:#f3f6fc;--ok:#12805c;--bad:#c62828;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;min-height:100vh;display:flex;flex-direction:column}'
++ '.mx *{box-sizing:border-box}.mx button,.mx input,.mx select,.mx textarea{font:inherit}'
++ '.mx .top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#14234a;color:#fff;flex:0 0 auto}'
++ '.mx .top b{font-size:17px;letter-spacing:.2px}.mx .top .sp{flex:1}.mx .top .st{font-size:13px;opacity:.9}'
++ '.mx .tag{background:var(--acc);color:#fff;border-radius:5px;padding:3px 9px;font-weight:700;font-size:12px;letter-spacing:.6px}'
++ '.mx .wrap{max-width:1020px;margin:0 auto;width:100%;padding:22px 20px 40px}'
++ '.mx h1{font-size:26px;margin:6px 0 10px}.mx h2{font-size:20px;margin:4px 0 8px}.mx p{line-height:1.55}.mx .mut{color:var(--mut)}'
++ '.mx .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}'
++ '.mx .cd{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--soft)}.mx .cd b{display:block;margin-bottom:4px}.mx .cd small{color:var(--mut);line-height:1.45;display:block}'
++ '.mx .rn{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center;font-weight:700;margin-bottom:6px}'
++ '.mx .go{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:12px 26px;font-weight:700;font-size:16px;cursor:pointer}.mx .go:disabled{opacity:.45;cursor:not-allowed}'
++ '.mx .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700;color:var(--ink)}'
++ '.mx .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}'
++ '.mx .gate{position:fixed;inset:0;background:rgba(10,20,50,.93);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}'
++ '.mx .gate>div{background:#fff;border-radius:16px;max-width:520px;padding:28px 26px;text-align:center}.mx .gate .big{font-size:56px}'
++ '.mx .notes textarea{width:100%;min-height:340px;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;line-height:1.5;resize:vertical}'
++ '.mx .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}'
++ '.mx .aud{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px}.mx .aud i{width:10px;height:10px;border-radius:50%;background:#aaa;display:inline-block}.mx .aud.on i{background:var(--acc);animation:mxp 1s infinite}'
++ '@keyframes mxp{50%{opacity:.25}}'
++ '.mx .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}.mx .tab{border:1px solid var(--line);background:#fff;border-radius:8px 8px 0 0;padding:9px 16px;cursor:pointer;font-weight:700;color:var(--ink)}.mx .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}.mx .tab small{display:block;font-weight:400;font-size:11px;opacity:.85}'
++ '.mx .paper{border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px 20px;background:#fff;line-height:1.6}'
++ '.mx .qh{background:#14234a;color:#fff;border-radius:8px;padding:9px 14px;margin:18px 0 10px;font-weight:700}.mx .qh:first-child{margin-top:0}'
++ '.mx .ins{color:#3d4b6b;margin:6px 0;font-size:15px}.mx .ins b{color:var(--ink)}'
++ '.mx .ttl{font-size:17px;font-weight:700;margin:14px 0 6px;color:var(--blue)}'
++ '.mx .blk{border-left:4px solid var(--blue);background:var(--soft);padding:10px 16px;border-radius:0 8px 8px 0;margin:8px 0}.mx .blk ul{margin:4px 0;padding-left:20px}.mx .blk li{margin:4px 0}.mx .blk .sub{font-weight:700;margin-top:8px}'
++ '.mx input.bl{border:0;border-bottom:2px solid #7d8bb0;background:#fffbe6;width:130px;padding:2px 6px;margin:0 4px;font-size:15px;text-align:center;border-radius:3px 3px 0 0}.mx input.bl:focus{outline:2px solid var(--blue);background:#fff}.mx .nb{display:inline-block;background:var(--blue);color:#fff;border-radius:5px;font-weight:700;font-size:12px;padding:1px 6px;margin-right:3px}'
++ '.mx .mc{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.mx .mc label{display:flex;gap:9px;align-items:flex-start;padding:5px 4px;cursor:pointer;border-radius:6px}.mx .mc label:hover{background:var(--soft)}.mx .mc .q{font-weight:700;margin-bottom:4px}'
++ '.mx .box{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 16px;margin:8px 0}.mx .box .bt{font-weight:700;margin-bottom:4px}.mx .box div{margin:2px 0}'
++ '.mx .row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px dashed var(--line)}.mx .row .l{flex:1}.mx .row select{border:1px solid #7d8bb0;border-radius:6px;padding:5px 8px;min-width:70px;background:#fffbe6}'
++ '.mx .map{text-align:center;margin:8px 0}.mx .map svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}'
++ '.mx .nav{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0 0;align-items:center}.mx .nav button{width:30px;height:30px;border:1px solid #9aa6c4;background:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px}.mx .nav button.d{background:#14234a;color:#fff;border-color:#14234a}.mx .nav .pn{font-size:12px;color:var(--mut);margin:0 6px 0 12px;font-weight:700}'
++ '.mx .ban{background:#fff4d6;border:1px solid #f0cf7a;border-radius:10px;padding:12px 16px;margin:10px 0;font-weight:700;display:flex;gap:12px;align-items:center}.mx .ban .cd2{font-size:26px;color:var(--acc);min-width:46px;text-align:center}'
++ '.mx .ring{width:150px;height:150px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--c) var(--a),#e6eaf3 0)}.mx .ring>div{width:118px;height:118px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.mx .ring b{font-size:30px}.mx .ring small{color:var(--mut)}'
++ '.mx .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}.mx .sum .cd{text-align:center}.mx .sum .cd b{font-size:22px;margin:0}'
++ '.mx .rv{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}.mx .rv.g{border-left:6px solid var(--ok)}.mx .rv.b{border-left:6px solid var(--bad)}.mx .rv .h{display:flex;gap:10px;padding:9px 12px;align-items:flex-start}.mx .rv .h b.n{min-width:28px}.mx .rv .h span{flex:1}.mx .rv .d{padding:2px 12px 12px 50px;font-size:14px;line-height:1.5}.mx .rv s{color:var(--bad)}.mx .rv strong{color:var(--ok)}'
++ '.mx .ev{background:#fff8dc;border-radius:8px;padding:8px 12px;margin-top:6px;font-style:italic}.mx .ev button{margin-left:8px;font-style:normal}'
++ '.mx .rvp{position:sticky;top:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mx .rvp audio{flex:1;min-width:240px}'
++ '.mx .modal{position:fixed;inset:0;background:rgba(10,20,50,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}.mx .modal>div{background:#fff;border-radius:14px;padding:22px 24px;max-width:460px}'
++ '.mx table.tb{border-collapse:collapse;width:100%;margin:8px 0}.mx table.tb th,.mx table.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.7}.mx table.tb th{background:var(--soft)}'
++ '.mx .hide{display:none!important}';
+
+function MockExam(cfg){
+  var R = cfg.root, ie = cfg.track === "ie", S = {stage: "intro", part: 0, ans: {}, notes: {}, rec: 0, done: false, endedAt: 0, result: null};
+  var K = cfg.key, N = []; Object.keys(K).forEach(function(k){ N.push(+k); }); N.sort(function(a, b){ return a - b; });
+  var GR = cfg.groups || [], grOf = {}; GR.forEach(function(g2, i){ g2.forEach(function(n){ grOf[n] = i; }); });
+  var A = null, timers = [], labels = {}, INTERVAL = cfg.interval == null ? 10 : cfg.interval, urls = {};
+  function $(id){ return R.querySelector("#" + id); }
+  function save(){ try { cfg.onSave && cfg.onSave({stage: S.stage, part: S.part, ans: S.ans, notes: S.notes, rec: S.rec}); } catch (e) {} }
+  function clearT(){ timers.forEach(function(t){ clearInterval(t); clearTimeout(t); }); timers = []; }
+  function stopAudio(){ if (A){ try { A.pause(); } catch (e) {} A.onended = null; A.ontimeupdate = null; A = null; } }
+  function recUrl(i){ if (urls[i]) return Promise.resolve(urls[i]); return Promise.resolve(cfg.recordings[i].load()).then(function(u){ urls[i] = u; return u; }); }
+  function topbar(st){ return '<div class="top"><span class="tag">' + (ie ? "IELTS" : "MULTI-LEVEL") + '</span><b>' + esc(cfg.title) + '</b><span class="sp"></span><span class="st" id="mxst">' + esc(st || "") + '</span>' + (cfg.onBack && S.stage === "intro" ? '<button class="pill" id="mxback" style="margin-left:12px;padding:5px 12px">← Back</button>' : '') + '</div>'; }
+  function setHTML(h){ R.innerHTML = '<div class="mx"><style>' + CSS + '</style>' + h + '</div>'; }
+
+  /* ---------- blocks -> html ---------- */
+  function blank(n){ return '<span class="nb">' + n + '</span><input class="bl" data-n="' + n + '" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Question ' + n + '" value="' + esc(S.ans[n] || "") + '">'; }
+  function inl(t){ return esc(t).replace(/\{\{(\d+)\}\}/g, function(m, n){ return blank(+n); }); }
+  function lab(n, t){ labels[n] = String(t).replace(/\{\{\d+\}\}/g, "…"); }
+  function sel(n, letters){ var v = S.ans[n] || ""; return '<select data-n="' + n + '" aria-label="Question ' + n + '"><option value="">--</option>' + letters.map(function(l){ return '<option value="' + l + '"' + (v === l ? " selected" : "") + '>' + l + '</option>'; }).join("") + '</select>'; }
+  function blocksHtml(bl){
+    var h = "";
+    bl.forEach(function(b){
+      if (b.t === "qh") h += '<div class="qh">' + esc(b.x) + '</div>';
+      else if (b.t === "ins") h += '<p class="ins">' + inlB(b.x) + '</p>';
+      else if (b.t === "ttl") h += '<div class="ttl">' + esc(b.x) + '</div>';
+      else if (b.t === "p"){ h += '<p>' + inl(b.x) + '</p>'; (b.x.match(/\{\{\d+\}\}/g) || []).forEach(function(m){ lab(+m.replace(/\D/g, ""), b.x); }); }
+      else if (b.t === "blk"){ h += '<div class="blk">'; var open = false;
+        b.l.forEach(function(it){ if (typeof it === "string"){ if (open){ h += '</ul>'; open = false; } h += '<div class="sub">' + esc(it) + '</div>'; }
+          else { if (!open){ h += '<ul>'; open = true; } h += '<li>' + inl(it.x) + '</li>'; (it.x.match(/\{\{\d+\}\}/g) || []).forEach(function(m){ lab(+m.replace(/\D/g, ""), it.x); }); } });
+        if (open) h += '</ul>'; h += '</div>'; }
+      else if (b.t === "mc"){
+        h += '<div class="mc"><div class="q"><span class="nb">' + b.n + '</span>' + esc(b.q) + '</div>' + b.o.map(function(o, i){ var L = String.fromCharCode(65 + i); return '<label><input type="radio" name="q' + b.n + '" data-n="' + b.n + '" value="' + L + '"' + (S.ans[b.n] === L ? " checked" : "") + '><span><b>' + L + '</b>&nbsp; ' + esc(o) + '</span></label>'; }).join("") + '</div>';
+        lab(b.n, b.q); }
+      else if (b.t === "multi"){
+        var gi = b.n.join("-"), cur = S.ans["m" + gi] || [];
+        h += '<div class="mc" data-g="' + gi + '"><div class="q"><span class="nb">' + b.n[0] + '–' + b.n[b.n.length - 1] + '</span>' + esc(b.q) + ' <span class="mut">(choose ' + b.n.length + ')</span></div>' + b.o.map(function(o, i){ var L = String.fromCharCode(65 + i); return '<label><input type="checkbox" data-g="' + gi + '" data-max="' + b.n.length + '" value="' + L + '"' + (cur.indexOf(L) > -1 ? " checked" : "") + '><span><b>' + L + '</b>&nbsp; ' + esc(o) + '</span></label>'; }).join("") + '</div>';
+        b.n.forEach(function(n){ lab(n, b.q); }); }
+      else if (b.t === "box"){ h += '<div class="box"><div class="bt">' + esc(b.title) + '</div>' + b.i.map(function(it){ return '<div><b>' + it[0] + '</b>&nbsp; ' + esc(it[1]) + '</div>'; }).join("") + '</div>'; }
+      else if (b.t === "match"){ h += b.r.map(function(r){ lab(r[0], r[1] + (b.cx ? " (" + b.cx + ")" : "")); return '<div class="row"><span class="nb">' + r[0] + '</span><span class="l">' + esc(r[1]) + '</span>' + sel(r[0], b.L) + '</div>'; }).join(""); }
+      else if (b.t === "svg"){ h += '<div class="map">' + b.x + '</div>'; }
+      else if (b.t === "tbl"){ h += '<table class="tb"><thead><tr>' + b.h.map(function(x){ return '<th>' + esc(x) + '</th>'; }).join("") + '</tr></thead><tbody>' + b.r.map(function(r){ return '<tr>' + r.map(function(c){ (String(c).match(/\{\{\d+\}\}/g) || []).forEach(function(m){ lab(+m.replace(/\D/g, ""), c); }); return '<td>' + inl(c) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>'; }
+    });
+    return h;
+  }
+  function inlB(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+  function partHtml(p){ return blocksHtml(p.blocks); }
+  /* build labels once */
+  cfg.parts.forEach(function(p){ blocksHtml(p.blocks); });
+
+  /* ---------- answers ---------- */
+  function wire(root){
+    [].forEach.call(root.querySelectorAll("input.bl"), function(i){ i.oninput = function(){ S.ans[+i.getAttribute("data-n")] = i.value; refreshNav(); save(); }; });
+    [].forEach.call(root.querySelectorAll('input[type=radio]'), function(i){ i.onchange = function(){ S.ans[+i.getAttribute("data-n")] = i.value; refreshNav(); save(); }; });
+    [].forEach.call(root.querySelectorAll("select[data-n]"), function(i){ i.onchange = function(){ S.ans[+i.getAttribute("data-n")] = i.value; refreshNav(); save(); }; });
+    [].forEach.call(root.querySelectorAll('input[type=checkbox]'), function(i){ i.onchange = function(){
+      var g2 = i.getAttribute("data-g"), mx = +i.getAttribute("data-max"), all = [].slice.call(root.querySelectorAll('input[type=checkbox][data-g="' + g2 + '"]'));
+      var on = all.filter(function(c){ return c.checked; });
+      if (on.length > mx){ i.checked = false; on = on.filter(function(c){ return c !== i; }); }
+      S.ans["m" + g2] = on.map(function(c){ return c.value; }); refreshNav(); save(); }; });
+  }
+  function isAns(n){
+    if (grOf[n] != null && K[n].multi){ return (S.ans["m" + K[n].multi] || []).length > 0; }
+    var v = S.ans[n]; return v != null && String(v).trim() !== "";
+  }
+  function refreshNav(){
+    [].forEach.call(R.querySelectorAll(".nav button[data-q]"), function(b){ b.classList.toggle("d", isAns(+b.getAttribute("data-q"))); });
+    [].forEach.call(R.querySelectorAll(".tab[data-p]"), function(b){ var p = cfg.parts[+b.getAttribute("data-p")], c = 0; p.qs.forEach(function(n){ if (isAns(n)) c++; }); var s = b.querySelector("small"); if (s) s.textContent = c + " of " + p.qs.length + " answered"; });
+  }
+
+  /* ---------- marking ---------- */
+  function mark(){
+    var rows = [], tot = 0, parts = cfg.parts.map(function(p){ return {t: p.title, g: 0, n: p.qs.length}; });
+    var seen = {};
+    N.forEach(function(n){
+      var k = K[n], said = "", ok = false, right = k.a.join(" / ");
+      if (k.multi){
+        var chosen = S.ans["m" + k.multi] || [], gq = K[n].group;
+        said = chosen.join(", ");
+        ok = chosen.indexOf(k.a[0]) > -1;
+        right = k.a[0] + " (the answers to " + gq.join(" and ") + " can be in either order: " + gq.map(function(m){ return K[m].a[0]; }).join(", ") + ")";
+      } else {
+        said = S.ans[n] == null ? "" : String(S.ans[n]).trim();
+        if (k.c) ok = said.toUpperCase() === k.a[0]; else { var ns = norm(said); ok = ns !== "" && k.a.some(function(a){ return norm(a) === ns; }); }
+      }
+      var pi = -1; cfg.parts.forEach(function(p, i){ if (p.qs.indexOf(n) > -1) pi = i; });
+      if (ok){ tot++; if (pi > -1) parts[pi].g++; }
+      rows.push({n: n, ok: ok, said: said, right: right, text: labels[n] || ("Question " + n), ev: k.ev, t: k.t, rec: k.rec});
+    });
+    return {rows: rows, score: tot, total: N.length, parts: parts};
+  }
+
+  /* ---------- screens ---------- */
+  function intro(){
+    S.stage = "intro"; clearT(); stopAudio();
+    var many = cfg.recordings.length > 1;
+    setHTML(topbar("Unit " + cfg.unit + " · listening") + '<div class="wrap"><h1>' + esc(cfg.heading) + '</h1><p class="mut">' + esc(cfg.sub) + '</p>'
+      + '<div class="cards"><div class="cd"><span class="rn">1</span><b>Take notes</b><small>Sound only. Listen to ' + (many ? 'each recording' : 'the whole recording') + ' and write down names, numbers, dates, choices and reasons. The questions are hidden. You cannot rewind or skip.</small></div>'
+      + '<div class="cd"><span class="rn">2</span><b>The exam</b><small>A real computer-based test. ' + (ie ? 'Four sections, one page each: you can move between the pages while the recording plays. The recording plays <b>once</b> and cannot be paused, rewound or skipped. You will not see where the audio is.' : 'Six parts, one page each. Each recording plays <b>once</b> (it already contains both readings) and cannot be paused, rewound or skipped. A <b>10-second interval</b> comes before every next recording.') + ' Your notes are hidden.</small></div>'
+      + '<div class="cd"><span class="rn">3</span><b>Analysis</b><small>Your mark, then every question with the exact words from the recording behind it.</small></div></div>'
+      + '<button class="go" id="go1">Start stage 1 →</button></div>');
+    $("go1").onclick = function(){ if (cfg.notesStage === false) exam(); else notes(0); };
+    if ($("mxback")) $("mxback").onclick = function(){ try { cfg.onBack(); } catch (e) {} };
+  }
+  function notes(i){
+    S.stage = "notes"; S.rec = i; clearT(); stopAudio(); save();
+    var many = cfg.recordings.length > 1, last = i >= cfg.recordings.length - 1, played = false;
+    setHTML(topbar("Stage 1 · notes") + '<div class="wrap notes"><h2>Stage 1 · Take notes' + (many ? ' · recording ' + (i + 1) + ' of ' + cfg.recordings.length : '') + '</h2><p class="mut">Sound only. Press play and write what you hear. You cannot see the questions yet and you cannot rewind.</p>'
+      + '<div class="aud" id="aud"><button class="go" id="np">▶ Play</button><i></i><span id="ast">Not started</span></div>'
+      + '<textarea id="nt" placeholder="Your notes…" spellcheck="false">' + esc(S.notes[i] || "") + '</textarea>'
+      + '<div class="bar"><span class="mut" id="wc"></span><button class="go" id="nx" disabled>' + (last ? "Start the exam →" : "Next recording →") + '</button></div></div>');
+    var nt = $("nt"); function wc(){ S.notes[i] = nt.value; $("wc").textContent = (nt.value.trim() ? nt.value.trim().split(/\s+/).length : 0) + " words"; save(); } nt.oninput = wc; wc();
+    $("np").onclick = function(){
+      var b = $("np"); b.disabled = true; $("ast").textContent = "Loading…";
+      recUrl(i).then(function(u){ A = new Audio(u); A.onended = function(){ A = null; $("aud").classList.remove("on"); $("ast").textContent = "Finished"; $("nx").disabled = false; };
+        A.onerror = function(){ b.disabled = false; $("ast").textContent = "Could not play. Press play again."; };
+        var p = A.play(); $("aud").classList.add("on"); $("ast").textContent = "Playing… listen to the end";
+        if (p && p.catch) p.catch(function(){ b.disabled = false; $("aud").classList.remove("on"); $("ast").textContent = "Press play again."; }); });
+    };
+    $("nx").onclick = function(){ stopAudio(); if (last) exam(); else notes(i + 1); };
+  }
+  function gateHtml(txt){ return '<div class="gate" id="gate"><div><div class="big">🎧</div><h2>' + txt[0] + '</h2><p>' + txt[1] + '</p><button class="go" id="gstart">▶ Start</button></div></div>'; }
+
+  function exam(){
+    S.stage = "exam"; clearT(); stopAudio(); save();
+    if (ie) examIE(); else examML(0);
+  }
+  function navHtml(p){
+    var h = '<div class="nav">';
+    cfg.parts.forEach(function(pp, i){ if (!ie && i !== p) return; h += '<span class="pn">' + esc(pp.id) + '</span>'; pp.qs.forEach(function(n){ h += '<button data-q="' + n + '" data-p="' + i + '"' + (isAns(n) ? ' class="d"' : '') + '>' + n + '</button>'; }); });
+    return h + '</div>';
+  }
+  function goQ(n, pi){ if (ie && pi !== S.part){ S.part = pi; drawPageIE(); } var el = R.querySelector('[data-n="' + n + '"],[data-g]'); var t = R.querySelector('input.bl[data-n="' + n + '"],select[data-n="' + n + '"],input[type=radio][data-n="' + n + '"]'); if (t){ t.scrollIntoView({block: "center", behavior: "smooth"}); try { t.focus(); } catch (e) {} } }
+  function wireNav(){ [].forEach.call(R.querySelectorAll(".nav button[data-q]"), function(b){ b.onclick = function(){ goQ(+b.getAttribute("data-q"), +b.getAttribute("data-p")); }; }); }
+
+  /* IELTS: one recording, four pages */
+  function examIE(){
+    S.part = S.part || 0; var started = false;
+    setHTML(topbar("Audio not started") + '<div class="wrap" id="pg"></div>' + gateHtml(["Stage 2 · the exam", "You will hear the recording <b>once</b>. There is no pause, no rewind and no position bar, exactly like the real test. Move between the section pages whenever you like while it plays.<br><br><b>Press Start when you are ready.</b>"]));
+    drawPageIE();
+    $("gstart").onclick = function(){ $("gate").classList.add("hide"); recUrl(0).then(function(u){ A = new Audio(u); started = true; setSt("Audio playing"); A.onended = function(){ setSt("Audio finished: check your answers"); endCheck(120); };
+      A.onerror = function(){ setSt("Audio problem: press F5 and continue"); }; var p = A.play(); if (p && p.catch) p.catch(function(){ $("gate").classList.remove("hide"); }); }); };
+  }
+  function setSt(t){ var e = $("mxst"); if (e) e.textContent = t; }
+  function drawPageIE(){
+    var p = cfg.parts[S.part];
+    var h = '<div class="tabs">' + cfg.parts.map(function(pp, i){ return '<button class="tab' + (i === S.part ? " on" : "") + '" data-p="' + i + '">' + esc(pp.id) + '<small></small></button>'; }).join("") + '</div>'
+      + '<div class="paper">' + partHtml(p) + '</div>' + navHtml(S.part)
+      + '<div class="bar"><span class="mut" id="chk"></span><button class="go" id="fin">Submit my answers</button></div>';
+    $("pg").innerHTML = h; wire($("pg")); wireNav(); refreshNav();
+    [].forEach.call(R.querySelectorAll(".tab[data-p]"), function(b){ b.onclick = function(){ S.part = +b.getAttribute("data-p"); save(); drawPageIE(); window.scrollTo(0, 0); }; });
+    $("fin").onclick = confirmFinish;
+  }
+  function endCheck(sec){
+    var t = sec, e = $("chk"); var iv = setInterval(function(){ t--; var x = $("chk"); if (x) x.textContent = "Check your answers: " + mmss(t) + " left"; if (t <= 0){ clearInterval(iv); finish(); } }, 1000); timers.push(iv); if (e) e.textContent = "Check your answers: " + mmss(t) + " left";
+  }
+  function confirmFinish(){
+    var un = N.filter(function(n){ return !isAns(n); }).length, m = document.createElement("div"); m.className = "modal";
+    m.innerHTML = '<div><h2>Submit your answers?</h2><p>' + (un ? '<b>' + un + ' question' + (un > 1 ? 's are' : ' is') + ' still empty.</b> ' : 'Every question has an answer. ') + 'You cannot come back after this.</p><div class="bar"><button class="pill" id="mno">Go back</button><button class="go" id="myes">Submit</button></div></div>';
+    R.querySelector(".mx").appendChild(m); m.querySelector("#mno").onclick = function(){ m.remove(); }; m.querySelector("#myes").onclick = function(){ m.remove(); finish(); };
+  }
+
+  /* MULTI-LEVEL: one recording per page */
+  function examML(i){
+    S.part = i; S.rec = i; clearT(); stopAudio(); save(); var p = cfg.parts[i], last = i >= cfg.parts.length - 1, running = false;
+    setHTML(topbar("Part " + (i + 1) + " of " + cfg.parts.length) + '<div class="wrap"><div id="bn"></div><h2>' + esc(p.id) + ' · questions ' + esc(p.range) + '</h2><div class="paper" id="ppr" style="border-radius:10px">' + partHtml(p) + '</div>' + navHtml(i)
+      + '<div class="bar"><span class="mut" id="chk"></span>' + (last ? '<button class="go" id="fin" disabled>Submit my answers</button>' : '<span class="mut">The next part opens by itself.</span>') + '</div></div>' + (i === 0 ? gateHtml(["Stage 2 · the exam", "Each recording is played <b>once</b> (it already contains both readings). No pause, no rewind, no position bar. A <b>10-second interval</b> comes before every recording so you can read the questions.<br><br><b>Press Start when you are ready.</b>"]) : ''));
+    wire(R); wireNav(); refreshNav(); if (!last) $("ppr").insertAdjacentHTML("afterend", "");
+    function interval(){
+      var t = INTERVAL; $("bn").innerHTML = '<div class="ban"><span class="cd2" id="cdn">' + t + '</span><span>Interval. Read the questions. <b>Recording ' + (i + 1) + ' starts in <span id="cds">' + t + '</span> seconds.</b></span></div>';
+      var iv = setInterval(function(){ t--; var a = $("cdn"), b = $("cds"); if (a) a.textContent = t; if (b) b.textContent = t; if (t <= 0){ clearInterval(iv); play(); } }, 1000); timers.push(iv);
+    }
+    function play(){
+      $("bn").innerHTML = '<div class="aud on" id="aud"><i></i><span>Recording ' + (i + 1) + ' is playing. It plays once.</span></div>'; setSt("Part " + (i + 1) + " · audio playing");
+      recUrl(i).then(function(u){ A = new Audio(u); A.onended = function(){ A = null; running = false;
+          if (!last){ examML(i + 1); } else { $("bn").innerHTML = '<div class="aud"><i></i><span>The last recording has finished. Check your answers.</span></div>'; $("fin").disabled = false; $("fin").onclick = confirmFinish; endCheck(90); } };
+        A.onerror = function(){ $("bn").innerHTML = '<div class="ban">Audio problem. Press F5 and continue.</div>'; }; running = true; var pr = A.play(); if (pr && pr.catch) pr.catch(function(){ $("bn").innerHTML = '<div class="ban"><span>Press the button to start this recording.</span><button class="go" id="resume">▶ Play</button></div>'; $("resume").onclick = play; }); });
+    }
+    if (i === 0){ $("gstart").onclick = function(){ $("gate").classList.add("hide"); interval(); }; } else { interval(); }
+  }
+
+  /* ---------- result ---------- */
+  function finish(){
+    if (S.done) return; S.done = true; clearT(); stopAudio();
+    var res = mark(); if (S.best && S.best.score > res.score) res = S.best; S.best = res; S.result = res; S.stage = "result"; save(); try { cfg.onDone && cfg.onDone(res, S); } catch (e) {}
+    result(res);
+  }
+  function result(res, explainNow){
+    if (explainNow || !cfg.retake) return explain(res);
+    return score(res);
+  }
+  /* 1. only the mark, and one optional retake (the same exam once more, best mark counts) */
+  function score(res){
+    var pct = Math.round(100 * res.score / res.total), col = pct >= 80 ? "#12805c" : pct >= 60 ? "#d98e04" : "#c62828", can = !S.retook;
+    setHTML(topbar("Result") + '<div class="wrap"><h1 style="text-align:center">Your listening result</h1>'
+      + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
+      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie ? '<div class="cd"><b>' + band(res.score) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
+      + (can ? '<div style="text-align:center;margin:22px 0 8px"><p class="mut" style="margin:0 0 10px">You have <b>one</b> chance to take the exam again before you see the explanations. Your best mark counts.</p><div style="margin-bottom:8px"><span style="display:inline-block;background:#ffd84d;color:#3b2d00;font-weight:800;font-size:13px;letter-spacing:.3px;border-radius:999px;padding:5px 14px;box-shadow:0 2px 8px rgba(255,190,0,.5)">⭐ TEACHER RECOMMENDS</span></div><button class="go" id="mxrt" style="font-size:19px;padding:15px 34px;background:#12805c;box-shadow:0 6px 18px rgba(18,128,92,.4)">🔥 Retake the exam and beat my score</button></div>'
+        + '<div style="text-align:center;margin-top:26px"><button id="mxmv" style="background:none;border:0;color:#8a94ab;font-size:12px;text-decoration:underline;cursor:pointer">No retake: move on and see the explanations</button></div>'
+        : '<div style="text-align:center;margin:22px 0 8px"><p class="mut">The retake is used. Your best mark is kept.</p><button class="go" id="mxmv">See the explanations →</button></div>') + '</div>');
+    $("mxmv").onclick = function(){ if (can){ S.retook = true; try { cfg.onRetake && cfg.onRetake(); } catch (e) {} } explain(res); };
+    if ($("mxrt")) $("mxrt").onclick = function(){ S.retook = true; S.ans = {}; S.done = false; S.endedAt = 0; try { cfg.onRetake && cfg.onRetake(); } catch (e) {} exam(); };
+  }
+  /* 2. the explanations, then the way on */
+  function explain(res){
+    var pct = Math.round(100 * res.score / res.total), col = pct >= 80 ? "#12805c" : pct >= 60 ? "#d98e04" : "#c62828", filt = "all";
+    function list(){
+      return res.rows.filter(function(r){ return filt === "all" || !r.ok; }).map(function(r){
+        return '<div class="rv ' + (r.ok ? "g" : "b") + '"><div class="h"><b class="n">' + r.n + '</b><span>' + esc(r.text) + '</span><i>' + (r.ok ? "✔" : "✖") + '</i></div><div class="d">'
+          + (r.ok ? 'Your answer: <strong>' + esc(r.said) + '</strong>' : 'You wrote: <s>' + esc(r.said || "(empty)") + '</s> &nbsp; Correct: <strong>' + esc(r.right) + '</strong>')
+          + (r.ev ? '<div class="ev">🎧 “' + esc(r.ev) + '”' + (r.t != null && ie ? ' <button class="pill" data-seek="' + r.t + '">▶ ' + mmss(r.t) + '</button>' : '') + '</div>' : '') + '</div></div>'; }).join("");
+    }
+    setHTML(topbar("Explanations") + '<div class="wrap"><h1 style="text-align:center">Explanations</h1>'
+      + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
+      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie ? '<div class="cd"><b>' + band(res.score) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
+      + (ie ? '<div class="rvp"><b>🎧 Review audio</b><audio id="ra" controls preload="none"></audio><span class="mut">Free to play, pause and jump. Press a time to hear the sentence.</span></div>' : '')
+      + (cfg.onExit ? '<div style="text-align:center;margin:14px 0 4px"><button class="go" id="mxexit">Finish listening ✔</button></div>' : '') + '<div style="margin:12px 0"><button class="pill on" id="fa">All questions</button> <button class="pill" id="fm">Mistakes only (' + (res.total - res.score) + ')</button></div><div id="rl">' + list() + '</div></div>');
+    function bind(){ [].forEach.call(R.querySelectorAll("[data-seek]"), function(b){ b.onclick = function(){ var a = $("ra"); recUrl(0).then(function(u){ if (!a.src) a.src = u; var go = function(){ a.currentTime = +b.getAttribute("data-seek") - 3; a.play(); }; if (a.readyState > 0) go(); else { a.onloadedmetadata = go; a.load(); } }); }; }); }
+    bind();
+    if ($("mxexit")) $("mxexit").onclick = function(){ try { cfg.onExit(res); } catch (e) {} };
+    $("fa").onclick = function(){ filt = "all"; $("fa").classList.add("on"); $("fm").classList.remove("on"); $("rl").innerHTML = list(); bind(); };
+    $("fm").onclick = function(){ filt = "bad"; $("fm").classList.add("on"); $("fa").classList.remove("on"); $("rl").innerHTML = list(); bind(); };
+  }
+
+  /* ---------- derive multi-answer keys ---------- */
+  GR.forEach(function(g2){ g2.forEach(function(n){ K[n].multi = g2.join("-"); K[n].group = g2; }); });
+  cfg.parts.forEach(function(p){ if (!p.qs){ p.qs = []; p.blocks.forEach(function(b){ var m = JSON.stringify(b).match(/\{\{\d+\}\}/g) || []; m.forEach(function(x){ p.qs.push(+x.replace(/\D/g, "")); }); if (b.n && !Array.isArray(b.n)) p.qs.push(b.n); if (b.n && Array.isArray(b.n)) b.n.forEach(function(n){ p.qs.push(n); }); if (b.r) b.r.forEach(function(r){ p.qs.push(r[0]); }); }); p.qs.sort(function(a, b){ return a - b; }); } });
+  return {start: intro, state: S, destroy: function(){ try { clearT(); stopAudio(); } catch (x) {} }, showResult: function(r, retook, explainNow){ S.done = true; S.result = r; S.best = r; S.retook = !!retook; S.stage = "result"; result(r, explainNow); }, skip: function(){ if (A && A.duration && isFinite(A.duration)) A.currentTime = Math.max(0, A.duration - 4); }};
+}
+g.MockExam = MockExam;
+})(window);

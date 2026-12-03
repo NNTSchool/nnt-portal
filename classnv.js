@@ -236,7 +236,7 @@
   + '#cnv .l4how .rc,#cnv .l4sm .rc{animation:none}#cnv .l4how .rc small,#cnv .l4sm .rc small{color:#3d5a78!important;font-size:14.5px!important}#cnv .l4how .rc b,#cnv .l4sm .rc b{color:#10204a!important;font-size:19px}#cnv .l4gr.hd b{color:#fff}#cnv .l4sm .rc.g i{color:#0c9c84}#cnv .l4sm .rc.b i{color:#d6395f}#cnv .l4how .rc .rn,#cnv .l4sm .rc .rn{background:#3e63d8;color:#fff}@media(max-width:1100px){#cnv .l4two,#cnv .l4two.rv{grid-template-columns:1fr}}';
   function css(){ if (el("cnvcss")) return; var s = document.createElement("style"); s.id = "cnvcss"; s.textContent = CSS; document.head.appendChild(s); }
   function root(){ var r = el("cnv"); if (!r){ r = document.createElement("div"); r.id = "cnv"; document.body.appendChild(r); } return r; }
-  function page(h){ S.pgn = (S.pgn || 0) + 1; try{ document.body.classList.toggle("nvfocus", h.indexOf('id="cnbody"') < 0 && h.indexOf('class="hm"') < 0); }catch(e){} stopAudio(); if (S.bt){ clearInterval(S.bt); S.bt = null; } root().innerHTML = '<div class="bg"></div><div class="w">' + floorBanner() + h + '</div>'; root().scrollTop = 0; try { hideExit(); } catch (e) {} try { restoreDraft(); } catch (e) {} }
+  function page(h){ if (S.mx){ try { S.mx.destroy(); } catch (e) {} S.mx = null; } try { var mr = document.getElementById("mxroot"); if (mr) mr.parentNode.removeChild(mr); } catch (e) {} S.pgn = (S.pgn || 0) + 1; try{ document.body.classList.toggle("nvfocus", h.indexOf('id="cnbody"') < 0 && h.indexOf('class="hm"') < 0); }catch(e){} stopAudio(); if (S.bt){ clearInterval(S.bt); S.bt = null; } root().innerHTML = '<div class="bg"></div><div class="w">' + floorBanner() + h + '</div>'; root().scrollTop = 0; try { hideExit(); } catch (e) {} try { restoreDraft(); } catch (e) {} }
   function hideExit(){ var b = el("cb"); if (!b || !S.cur || ["lis", "read", "write"].indexOf(S.cur) < 0 || O.nofloor || root().querySelector(".card.warn")) return; b.style.display = "none"; }
   function top(back){ return '<div class="tb"><button class="pill" id="cb">' + (back || "← Back") + '</button><div class="sp"></div><b>NNT · Classroom</b></div>'; }
   function stopAudio(){ S.stopN = (S.stopN || 0) + 1; if (A){ try{ A.pause(); }catch(e){} A = null; } }
@@ -365,7 +365,7 @@
   function syncP(){ var p = statusSync(); return p ? Promise.race([p.catch(function(){}), new Promise(function(r){ setTimeout(r, 8000); })]) : Promise.resolve(); }
   function synced(fn){ var d = false, g = function(){ if (!d){ d = true; fn(); } }; var p = statusSync(); if (!p){ g(); return; } p.then(g, g); setTimeout(g, 8000); }
   var RW = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1};
-  var LIS = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1};   /* units whose listening is published; reading opens at once for the others */
+  var LIS = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};   /* units whose listening is published; reading opens at once for the others */
   /* the drilling takes the whole screen, like the classic tests; the hub gives it back */
   function goFS(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen || d.msRequestFullscreen; try { var p = f && f.call(d); if (p && p.then) p.then(function(){ try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(["Escape"]).catch(function(){}); } catch (e) {} }, function(){}); } catch (e) {} }
   /* Esc cannot be fully blocked by a web page (Chrome lets a long press out), so if the student gets out, the drilling is covered until they return to full screen */
@@ -394,7 +394,7 @@
     if (S.lisDone && S.lisDone[S.unit] && S.rdDone && S.rdDone[S.unit] && S.wrDone && S.wrDone[S.unit]){ var kb = document.createElement("div"); kb.style.cssText = "text-align:center;margin:18px 0 6px"; kb.innerHTML = '<button class="go" id="hkey" style="font-size:20px;padding:16px 28px">🔑 Get my class key</button>'; el("hlk").parentNode.insertBefore(kb, el("hlk")); el("hkey").onclick = function(){ unitDone(); }; }
     /* never start a stage before the saved progress has arrived: a student must not begin from zero because the answer was slow */
     function wait_(f){ return f; }   /* no waiting gate: a slow answer must never lock a student out */
-    el("cb").onclick = path; el("hl").onclick = !LIS[S.unit] ? function(){ lockMsg(this, "🎧 The listening for this unit is coming soon."); } : wait_(function(){ goFS(); (S.unit > 1 ? startPart4 : startPart)(); });
+    el("cb").onclick = path; el("hl").onclick = !LIS[S.unit] ? function(){ lockMsg(this, "🎧 The listening for this unit is coming soon."); } : wait_(function(){ goFS(); (MOCKU[S.unit] ? startMock : S.unit > 1 ? startPart4 : startPart)(); });
     el("hr").onclick = RW[S.unit] && opn("read") ? wait_(function(){ goFS(); startReading(); }) : function(){ lockMsg(this, RW[S.unit] ? "🔒 Finish the listening drilling first." : ""); };
     el("hw").onclick = RW[S.unit] && opn("write") ? wait_(function(){ goFS(); startWriting(); }) : function(){ lockMsg(this, RW[S.unit] ? "🔒 Finish the reading drilling first." : ""); };
     if (S.testacct){
@@ -735,6 +735,52 @@
       }
       l4Intro();
     }).catch(function(){ page(top() + '<div class="card warn"><h2>This part is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = hub; });
+  }
+
+  /* ---------- Full listening mock (Units 15-20): the exam itself runs in mockexam.js ---------- */
+  var MOCKU = {15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};
+  function mockKey(){ return "nnt_clsmock_" + ((O && O.name) || "") + "_" + S.unit; }
+  function mockAudio(a){
+    S.au = S.au || {}; if (S.au[a.fid]) return Promise.resolve(S.au[a.fid]);
+    return getFile(a.fid, a.plain).then(function(b){ return (S.au[a.fid] = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"}))); });
+  }
+  /* the finished result is kept on this phone AND on the server (the same place the other listening progress goes) the moment the exam ends, so a result can never be lost */
+  function mockSave(res, st){
+    var snap = {v: 5, mock: 1, res: res, retook: !!st.retook, ans: st.ans || {}, notes: st.notes || {}, at: Date.now()};
+    try { localStorage.setItem(mockKey(), JSON.stringify(snap)); } catch (e) {}
+    flushLog("lis", {prog4: snap});
+  }
+  /* the retake is closed the moment it is started or declined, so it can never be used twice */
+  function mockRetake(){
+    var sv = null; try { sv = JSON.parse(localStorage.getItem(mockKey()) || "null"); } catch (e) {}
+    if (!sv) return; sv.retook = true; sv.at = Date.now();
+    try { localStorage.setItem(mockKey(), JSON.stringify(sv)); } catch (e) {}
+    flushLog("lis", {prog4: sv});
+  }
+  function mockFinish(res){
+    clearDrafts("lis"); S.lisAccMock = Math.round(100 * res.score / Math.max(1, res.total));
+    flushLog("lis", {done: true, acc: S.lisAccMock, prog: null, prog4: null, draft: null});
+    S.lisDone = S.lisDone || {}; S.lisDone[S.unit] = true; S.nextKind = "lis"; stageBreak("LISTENING DONE ✔", nextStage);
+  }
+  function startMock(){
+    var u = S.unit;
+    page(top() + '<div class="hero"><h2>Loading the listening mock…</h2></div>'); el("cb").onclick = hub;
+    Promise.all([wrTrack(), syncP()]).then(function(r){
+      var tr = r[0] === "ml" ? "ml" : "ie";
+      return getFile("c" + u + "_m" + tr, "mock" + u + tr + ".json").then(function(b){ return JSON.parse(new TextDecoder().decode(b)); });
+    }).then(function(D){
+      if (!S.t0) S.t0 = Date.now();
+      S.cur = "lis"; S.P = null; S.L = null;
+      var sv = null; if (!stDone("lis")){ try { sv = JSON.parse(localStorage.getItem(mockKey()) || "null"); } catch (e) {} var b = S.prog4 && S.prog4[u]; if (b && b.mock && (!sv || (b.at || 0) > (sv.at || 0))) sv = b; }
+      page(top() + '<div class="hero"><h2>Loading the listening mock…</h2></div>');   /* closes anything left open, then the mock takes the whole screen */
+      S.cur = "lis";
+      var box = document.createElement("div"); box.id = "mxroot"; box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;overflow:auto;background:#fff;-webkit-overflow-scrolling:touch"; document.body.appendChild(box);
+      var X = MockExam({root: box, track: D.track, unit: u, title: D.title, heading: D.heading, sub: D.sub, interval: 10, key: D.key, groups: D.groups, parts: D.parts,
+        recordings: D.audio.map(function(a){ return {load: function(){ return mockAudio(a); }}; }),
+        retake: true, onBack: function(){ hub(); }, onDone: mockSave, onRetake: mockRetake, onExit: mockFinish});
+      S.mx = X;
+      if (sv && sv.res && sv.res.rows) X.showResult(sv.res, sv.retook); else X.start();
+    }).catch(function(){ page(top() + '<div class="card warn"><h2>This mock is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = hub; });
   }
   function l4Intro(){
     var P = S.P, ie = S.L.track === "ie";
@@ -1682,7 +1728,7 @@ function NNTcoach(text, r, o){
   function draftWatch(){
     ["click", "change"].forEach(function(ev){ document.addEventListener(ev, function(e){ var c = el("cnv"); if (!S.cur || (S.cur !== "read" && S.cur !== "write") || !c || !c.contains(e.target)) return; clearTimeout(S.dtm); S.dtm = setTimeout(saveDraft, 900); }, true); });
     document.addEventListener("input", function(e){ var t = e.target, c = el("cnv"); if (!S.cur || !c || !c.contains(t)) return; if (t.tagName !== "TEXTAREA" && !(t.tagName === "INPUT" && (!t.type || t.type === "text"))) return; clearTimeout(S.dtm); S.dtm = setTimeout(saveDraft, 1200); }, true); }
-  function clearDrafts(st){ try { localStorage.removeItem(dKey(st)); if (st === "lis"){ localStorage.removeItem(progKey()); localStorage.removeItem(prog4Key()); } } catch (e) {} if (S.draft0) delete S.draft0[S.unit + ":" + st]; }
+  function clearDrafts(st){ try { localStorage.removeItem(dKey(st)); if (st === "lis"){ localStorage.removeItem(progKey()); localStorage.removeItem(prog4Key()); localStorage.removeItem(mockKey()); } } catch (e) {} if (S.draft0) delete S.draft0[S.unit + ":" + st]; }
   /* four-stage listening (units 2+): where the student is */
   function prog4Key(){ return "nnt_clsprog4_" + ((O && O.name) || "") + "_" + S.unit; }
   function saveProg4(){
