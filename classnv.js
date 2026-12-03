@@ -1495,7 +1495,8 @@
   function wrNeed(Wd){ return Wd.tr === "ml" ? {n: 51, show: "51 / 75"} : {n: 6, show: "6 / 9"}; }
   function wrBest(A){ var b = 0; A.forEach(function(x){ if (x.sc > b) b = x.sc; }); return b; }
   /* the essay handed in must itself be marked by the marker and reach the pass mark: not an earlier draft, not a guessed score */
-  function wrCanFinish(){ var Wd = S.W, A = Wd.att; if (O.nofloor) return A.length >= 1; var L = A[A.length - 1]; return A.length >= 2 && !!L && !!L.ai && L.sc >= wrNeed(Wd).n; }
+  function wrCanFinish(){ var Wd = S.W, A = Wd.att; if (O.nofloor) return A.length >= 1; return A.some(function(x){ return !!x.ai; }); }  /* no pass mark any more: one marked essay is enough, one optional rewrite, optional drill */
+  function wrCanRw(){ var A = S.W.att; return A.length < 2 || !A.some(function(x){ return !!x.ai; }); }
   /* the student's own text with the AI's real mistakes underlined in red and the corrected words in green */
   function aiEssay(text, fixes){
     var T = String(text || ""), M = [];
@@ -1621,17 +1622,17 @@ function NNTcoach(text, r, o){
     var hist = A.map(function(x, i){ var dd = i ? x.sc - A[i - 1].sc : 0; return '<span class="wat ' + (i && dd < 0 ? "dw" : "up") + '"><i>' + (i ? "Rewrite " + i : "First try") + '</i><b>' + x.sc + '</b>' + (i ? '<em>' + (dd >= 0 ? "▲ +" + dd : "▼ " + dd) + '</em>' : "") + '</span>'; }).join('<span class="war">→</span>');
     page(top("← Unit") + '<div class="rdh"><h2>✍️ Writing · feedback</h2>' + wrSteps() + hlTip() + '</div>'
       + '<div class="wsc"><div class="wbg">' + (enough ? big : "–") + '</div>' + (enough ? '<div class="wcr">' + crit.map(function(c){ return '<span>' + c[0] + ' <b>' + c[1] + '</b> / ' + c[2] + '</span>'; }).join("") + '</div><div class="sub" style="margin:2px 0 8px">TA = task · CC = organisation · GR = grammar · LR = vocabulary</div>' : '<div class="sub" style="color:#b2334f;font-weight:700">Write at least ' + Wd.need + ' words to get a mark.</div>')
-      + '<div class="wah">' + hist + '</div>' + (prev ? '<p class="sub" style="margin:8px 0 0">' + (d > 0 ? "🔥 You improved by " + d + ". Keep going!" : d === 0 ? "Same mark. Do the first action in the list below to move up." : "A little lower this time. Check what changed in the red words.") + '</p>' : '<p class="sub" style="margin:8px 0 0">Now fix the mistakes and rewrite. Each rewrite should raise your mark.</p>') + '</div>'
+      + '<div class="wah">' + hist + '</div>' + (prev ? '<p class="sub" style="margin:8px 0 0">' + (d > 0 ? "🔥 You improved by " + d + ". Keep going!" : d === 0 ? "Same mark. Do the first action in the list below to move up." : "A little lower this time. Check what changed in the red words.") + '</p>' : '<p class="sub" style="margin:8px 0 0">Fix the mistakes and rewrite once. Your best mark counts.</p>') + '</div>'
       + '<div class="hlz" id="rdp" style="max-width:1100px;margin:0 auto">' + wrPrior(a, prev) + wrDetail(a) + '</div>'
-      + '<div class="rbar rbfix"><button class="go fixgo" id="wrw">↻ Rewrite my essay</button><button class="pill" id="wdr" style="margin-right:6px">🔧 Practise my mistakes (optional)</button><button class="pill" id="wfin"' + (!fin ? ' disabled style="opacity:.5;cursor:not-allowed"' : '') + '>Finish writing ✓</button><small>' + (A.length < 2 ? "Finish unlocks after one rewrite and a mark of " + nd.show + "." : !fin ? "You need " + nd.show + " to finish, on the essay you hand in. This essay: " + a.sc + (ml ? " / 75" : " / 9") + ". Rewrite again." : "This essay: " + a.sc + (ml ? " / 75" : " / 9") + ". You reached " + nd.show + ". You can finish, or rewrite again to push your mark higher.") + '</small></div>');
+      + '<div class="rbar rbfix' + '">' + (wrCanRw() ? '<button class="go fixgo" id="wrw">↻ ' + (A.length < 2 ? "Rewrite my essay (one try)" : "Try again") + '</button>' : '') + '<button class="pill" id="wdr" style="margin-right:6px">🔧 Practise my mistakes (optional)</button><button class="' + (wrCanRw() ? "pill" : "go fixgo") + '" id="wfin"' + (!fin ? ' disabled style="opacity:.5;cursor:not-allowed"' : '') + '>Finish writing ✓</button><small>' + (!fin ? "The marker could not mark this essay. Try again." : A.length < 2 ? "You can rewrite once to raise your mark, practise your mistakes, or finish now." : "Your marks: " + A.map(function(x){ return x.sc; }).join(" → ") + (ml ? " / 75" : " / 9") + ". Your best mark counts. Practise your mistakes or finish.") + '</small></div>');
     wide(false); el("cb").onclick = hub;
     if (!a.ai && a.aiErr && window.__NNT_TEACHER){ var rp0 = el("rdp"); if (rp0) rp0.insertAdjacentHTML("afterbegin", '<div class="card warn">👑 Teacher note: the AI marker was NOT used (' + esc(a.aiErr) + '). Students never see this note.</div>'); }
-    el("wrw").onclick = wrRewrite; el("wfin").onclick = function(){ if (wrCanFinish()){ flushLog("write", {ok: true, tries: S.W.att.length, sc: S.W.att[S.W.att.length - 1].sc, drill: 0, fails: 0, draft: null}); writingDone(); } }; if (el("wdr")) el("wdr").onclick = startDrill;
+    if (el("wrw")) el("wrw").onclick = wrRewrite; el("wfin").onclick = function(){ if (wrCanFinish()){ flushLog("write", {ok: true, tries: S.W.att.length, sc: wrBest(S.W.att), drill: 0, fails: 0, draft: null}); writingDone(); } }; if (el("wdr")) el("wdr").onclick = startDrill;
   }
   function wrRewrite(init){
     var Wd = S.W, a = Wd.att[Wd.att.length - 1]; Wd.mode = "rw";
     var P = Wd.P, need = wrNeed(Wd);
-    wrEditor('<h1 class="rpt" style="font-size:30px">' + esc(P.title) + '</h1><div class="qgh"><span class="qi">📝</span><div><b>' + esc(P.q) + '</b><small>Your essay is on the right. Improve it, then press Check. You need <b>' + need.show + '</b> to finish.</small></div></div>', typeof init === "string" && init ? init : a.text);
+    wrEditor('<h1 class="rpt" style="font-size:30px">' + esc(P.title) + '</h1><div class="qgh"><span class="qi">📝</span><div><b>' + esc(P.q) + '</b><small>Your essay is on the right. Improve it, then press Check. This is your last try, so make it count.</small></div></div>', typeof init === "string" && init ? init : a.text);
   }
   /* nothing can be pasted, dropped or inserted in one go (also from a phone keyboard's clipboard bar): text must be typed */
   function noPaste(ta){
@@ -1924,8 +1925,8 @@ function NNTcoach(text, r, o){
   }
   function drFinish(){
     var D = S.W.dr, n = D ? D.q.length : 0, fails = D ? D.q.reduce(function(a, x){ return a + x.fails; }, 0) : 0;
-    flushLog("write", {ok: wrCanFinish(), tries: S.W.att.length, sc: S.W.att[S.W.att.length - 1].sc, drill: n, fails: fails});  /* finishing the optional drill must not mark the writing as done when the mark is still below the pass mark */
-    page(top() + '<div class="brk"><div class="bk good"><div class="be">🏅</div><h1 class="bh">' + (n ? "All mistakes mastered!" : "No mistakes to drill!") + '</h1><p class="sub">' + (n ? "You corrected " + n + " of your own sentence" + (n > 1 ? "s" : "") + "." : "Your writing had no marked mistakes. Great work.") + '</p></div>' + (wrCanFinish() ? '' : '<p class="sub" style="margin-top:14px">Well done. To finish writing you still need ' + wrNeed(S.W).show + ' in your essay. Use what you just practised in your next rewrite.</p>') + '<button class="go" id="drd" style="margin-top:20px">' + (wrCanFinish() ? "Finish writing →" : "Back to my feedback →") + '</button></div>');
+    flushLog("write", {ok: wrCanFinish(), tries: S.W.att.length, sc: wrBest(S.W.att), drill: n, fails: fails});  /* finishing the optional drill must not mark the writing as done when the mark is still below the pass mark */
+    page(top() + '<div class="brk"><div class="bk good"><div class="be">🏅</div><h1 class="bh">' + (n ? "All mistakes mastered!" : "No mistakes to drill!") + '</h1><p class="sub">' + (n ? "You corrected " + n + " of your own sentence" + (n > 1 ? "s" : "") + "." : "Your writing had no marked mistakes. Great work.") + '</p></div>' + (wrCanFinish() ? '' : '<p class="sub" style="margin-top:14px">Well done. Go back to your feedback to finish writing.</p>') + '<button class="go" id="drd" style="margin-top:20px">' + (wrCanFinish() ? "Finish writing →" : "Back to my feedback →") + '</button></div>');
     el("cb").onclick = hub; el("drd").onclick = function(){ if (!wrCanFinish()){ wrFeedback(); return; } S.W.drDone = true; writingDone(); };
   }
   /* one break screen for every stage: listening, reading, writing... */
