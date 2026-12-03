@@ -5,6 +5,8 @@
 (function(g){
 "use strict";
 var BANDS = [[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1]];
+var RB = [[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[0,2]];
+function rband(n){ for (var i = 0; i < RB.length; i++) if (n >= RB[i][0]) return RB[i][1]; return 0; }
 function band(n){ for (var i = 0; i < BANDS.length; i++) if (n >= BANDS[i][0]) return BANDS[i][1]; return 0; }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function norm(s){ return String(s == null ? "" : s).toLowerCase().replace(/[‘’`´]/g, "'").replace(/-/g, " ").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
@@ -50,15 +52,25 @@ var CSS = ''
 + '.mx .rvp{position:sticky;top:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mx .rvp audio{flex:1;min-width:240px}'
 + '.mx .modal{position:fixed;inset:0;background:rgba(10,20,50,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}.mx .modal>div{background:#fff;border-radius:14px;padding:22px 24px;max-width:460px}'
 + '.mx table.tb{border-collapse:collapse;width:100%;margin:8px 0}.mx table.tb th,.mx table.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.7}.mx table.tb th{background:var(--soft)}'
++ '.mx.rd{height:100vh;overflow:hidden}.mx .rdtop{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);background:#fff;flex:0 0 auto;flex-wrap:wrap}'
++ '.mx .rdtop .tb2{border:1px solid #9aa6c4;background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer;font-weight:700;color:var(--ink)}.mx .rdtop .tmr{font-weight:800;font-size:17px;min-width:92px;text-align:center;border-radius:8px;padding:4px 10px;background:#eef2fb}.mx .rdtop .tmr.red{background:#c62828;color:#fff;animation:mxp 1s infinite}'
++ '.mx .rdmain{flex:1 1 auto;display:flex;min-height:0}.mx .rdl{flex:0 0 50%;overflow:auto;padding:18px 22px;line-height:1.65;border-right:1px solid var(--line);font-size:var(--fs,16px)}.mx .rdr{flex:1 1 0;overflow:auto;padding:16px 22px 30px;font-size:var(--fs,16px);min-width:0}'
++ '.mx .rdres{flex:0 0 8px;cursor:col-resize;background:linear-gradient(90deg,#fff,#dfe5f3,#fff)}.mx .rdl h3{margin:0 0 4px;font-size:1.2em}.mx .rdl .pl{margin:.7em 0}.mx .rdl .pnum{display:inline-block;min-width:1.6em;font-weight:800;color:var(--blue)}.mx .rdl .tx{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;background:#fcfdff}'
++ '.mx .rdl .by{color:var(--mut);font-size:.88em;margin:0 0 10px}.mx .rdsingle .rdl{display:none}.mx .rdsingle .rdres{display:none}.mx .rdsingle .rdr{max-width:900px;margin:0 auto}'
++ '.mx .rdbot{flex:0 0 auto;border-top:1px solid var(--line);background:#f7f9fd;padding:6px 12px;display:flex;gap:10px;align-items:center;overflow-x:auto}.mx .rdbot .nav{margin:0;flex-wrap:nowrap}.mx .rdbot .go{padding:8px 16px;font-size:14px;white-space:nowrap}'
++ '.mx .rdsw{display:none}.mx .tfo{display:flex;gap:8px;flex-wrap:wrap}.mx .tfo label{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:#fff}.mx .tf .q{margin-bottom:6px}'
++ '.mx.hc1,.mx.hc1 .rdl,.mx.hc1 .rdr,.mx.hc1 .mc,.mx.hc1 .rdtop,.mx.hc1 .rdbot,.mx.hc1 .box,.mx.hc1 .blk,.mx.hc1 .rdl .tx{background:#000!important;color:#ffeb3b!important;border-color:#ffeb3b!important}.mx.hc2,.mx.hc2 .rdl,.mx.hc2 .rdr,.mx.hc2 .mc,.mx.hc2 .rdtop,.mx.hc2 .rdbot,.mx.hc2 .box,.mx.hc2 .blk,.mx.hc2 .rdl .tx{background:#fffbd0!important;color:#000!important}'
++ '.mx.hc1 .qh,.mx.hc1 .top{background:#222!important}.mx.hc1 input.bl,.mx.hc1 select{background:#111!important;color:#ffeb3b!important}.mx .nts{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}'
++ '@media(max-width:820px){.mx .rdmain{flex-direction:column}.mx .rdl{flex:1 1 auto;border-right:0;display:none}.mx .rdr{display:none}.mx .rdmain.sl .rdl{display:block}.mx .rdmain.sr .rdr{display:block}.mx .rdres{display:none}.mx .rdsw{display:flex;gap:6px;width:100%}.mx .rdsw button{flex:1}.mx .rdsingle .rdr{display:block}}'
 + '.mx .hide{display:none!important}';
 
 function MockExam(cfg){
-  var R = cfg.root, ie = cfg.track === "ie", S = {stage: "intro", part: 0, ans: {}, notes: {}, rec: 0, done: false, endedAt: 0, result: null};
+  var R = cfg.root, ie = cfg.track === "ie", rd = cfg.kind === "read", WORD = rd ? "reading" : "listening", S = {stage: "intro", part: 0, ans: {}, notes: {}, rec: 0, done: false, endedAt: 0, result: null};
   var K = cfg.key, N = []; Object.keys(K).forEach(function(k){ N.push(+k); }); N.sort(function(a, b){ return a - b; });
   var GR = cfg.groups || [], grOf = {}; GR.forEach(function(g2, i){ g2.forEach(function(n){ grOf[n] = i; }); });
   var A = null, timers = [], labels = {}, INTERVAL = cfg.interval == null ? 10 : cfg.interval, urls = {};
   function $(id){ return R.querySelector("#" + id); }
-  function save(){ try { cfg.onSave && cfg.onSave({stage: S.stage, part: S.part, ans: S.ans, notes: S.notes, rec: S.rec}); } catch (e) {} }
+  function save(){ try { cfg.onSave && cfg.onSave({stage: S.stage, part: S.part, ans: S.ans, notes: S.notes, rec: S.rec, endAt: S.endAt || 0, retook: !!S.retook}); } catch (e) {} }
   function clearT(){ timers.forEach(function(t){ clearInterval(t); clearTimeout(t); }); timers = []; }
   function stopAudio(){ if (A){ try { A.pause(); } catch (e) {} A.onended = null; A.ontimeupdate = null; A = null; } }
   function recUrl(i){ if (urls[i]) return Promise.resolve(urls[i]); return Promise.resolve(cfg.recordings[i].load()).then(function(u){ urls[i] = u; return u; }); }
@@ -84,6 +96,9 @@ function MockExam(cfg){
       else if (b.t === "mc"){
         h += '<div class="mc"><div class="q"><span class="nb">' + b.n + '</span>' + esc(b.q) + '</div>' + b.o.map(function(o, i){ var L = String.fromCharCode(65 + i); return '<label><input type="radio" name="q' + b.n + '" data-n="' + b.n + '" value="' + L + '"' + (S.ans[b.n] === L ? " checked" : "") + '><span><b>' + L + '</b>&nbsp; ' + esc(o) + '</span></label>'; }).join("") + '</div>';
         lab(b.n, b.q); }
+      else if (b.t === "tf"){
+        h += '<div class="mc tf"><div class="q"><span class="nb">' + b.n + '</span>' + esc(b.q) + '</div><div class="tfo">' + b.o.map(function(o){ return '<label><input type="radio" name="q' + b.n + '" data-n="' + b.n + '" value="' + esc(o) + '"' + (S.ans[b.n] === o ? " checked" : "") + '><span>' + esc(o) + '</span></label>'; }).join("") + '</div></div>';
+        lab(b.n, b.q); }
       else if (b.t === "multi1"){
         var g1 = "x" + b.n, cur1 = S.ans["m" + g1] || [];
         h += '<div class="mc" data-g="' + g1 + '"><div class="q"><span class="nb">' + b.n + '</span>' + esc(b.q) + ' <span class="mut">(choose ' + b.pick + ')</span></div>' + b.o.map(function(o, i){ var L = String.fromCharCode(65 + i); return '<label><input type="checkbox" data-g="' + g1 + '" data-max="' + b.pick + '" value="' + L + '"' + (cur1.indexOf(L) > -1 ? " checked" : "") + '><span><b>' + L + '</b>&nbsp; ' + esc(o) + '</span></label>'; }).join("") + '</div>';
@@ -102,7 +117,7 @@ function MockExam(cfg){
   function inlB(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
   function partHtml(p){ return blocksHtml(p.blocks); }
   /* build labels once */
-  cfg.parts.forEach(function(p){ blocksHtml(p.blocks); });
+  cfg.parts.forEach(function(p){ blocksHtml(p.blocks); (String(p.passage || "").match(/\{\{\d+\}\}/g) || []).forEach(function(m){ lab(+m.replace(/\D/g, ""), "Gap " + m.replace(/\D/g, "") + " in the text"); }); });
 
   /* ---------- answers ---------- */
   function wire(root){
@@ -153,6 +168,7 @@ function MockExam(cfg){
   /* ---------- screens ---------- */
   function intro(){
     S.stage = "intro"; clearT(); stopAudio();
+    if (rd) return introRD();
     var many = cfg.recordings.length > 1;
     setHTML(topbar("Unit " + cfg.unit + " · listening") + '<div class="wrap"><h1>' + esc(cfg.heading) + '</h1><p class="mut">' + esc(cfg.sub) + '</p>'
       + '<div class="cards"><div class="cd"><span class="rn">1</span><b>Take notes</b><small>Sound only. Listen to ' + (many ? 'each recording' : 'the whole recording') + ' and write down names, numbers, dates, choices and reasons. The questions are hidden. You cannot rewind or skip.</small></div>'
@@ -183,14 +199,15 @@ function MockExam(cfg){
 
   function exam(){
     S.stage = "exam"; clearT(); stopAudio(); save();
+    if (rd) return examRD();
     if (ie) examIE(); else examML(0);
   }
   function navHtml(p){
     var h = '<div class="nav">';
-    cfg.parts.forEach(function(pp, i){ if (!ie && i !== p) return; h += '<span class="pn">' + esc(pp.id) + '</span>'; pp.qs.forEach(function(n){ h += '<button data-q="' + n + '" data-p="' + i + '"' + (isAns(n) ? ' class="d"' : '') + '>' + n + '</button>'; }); });
+    cfg.parts.forEach(function(pp, i){ if (!ie && !rd && i !== p) return; h += '<span class="pn">' + esc(pp.id) + '</span>'; pp.qs.forEach(function(n){ h += '<button data-q="' + n + '" data-p="' + i + '"' + (isAns(n) ? ' class="d"' : '') + '>' + n + '</button>'; }); });
     return h + '</div>';
   }
-  function goQ(n, pi){ if (ie && pi !== S.part){ S.part = pi; drawPageIE(); } var el = R.querySelector('[data-n="' + n + '"],[data-g]'); var t = R.querySelector('input.bl[data-n="' + n + '"],select[data-n="' + n + '"],input[type=radio][data-n="' + n + '"]'); if (t){ t.scrollIntoView({block: "center", behavior: "smooth"}); try { t.focus(); } catch (e) {} } }
+  function goQ(n, pi){ if ((ie || rd) && pi !== S.part){ S.part = pi; if (rd) S.redraw(); else drawPageIE(); } var el = R.querySelector('[data-n="' + n + '"],[data-g]'); var t = R.querySelector('input.bl[data-n="' + n + '"],select[data-n="' + n + '"],input[type=radio][data-n="' + n + '"]'); if (t){ t.scrollIntoView({block: "center", behavior: "smooth"}); try { t.focus(); } catch (e) {} } }
   function wireNav(){ [].forEach.call(R.querySelectorAll(".nav button[data-q]"), function(b){ b.onclick = function(){ goQ(+b.getAttribute("data-q"), +b.getAttribute("data-p")); }; }); }
 
   /* IELTS: one recording, four pages */
@@ -239,6 +256,66 @@ function MockExam(cfg){
     if (i === 0){ $("gstart").onclick = function(){ $("gate").classList.add("hide"); interval(); }; } else { interval(); }
   }
 
+
+  /* ---------- reading: intro and exam ---------- */
+  function introRD(){
+    var n = N.length, mins = cfg.mins || 60;
+    setHTML(topbar("Unit " + cfg.unit + " · reading") + '<div class="wrap"><h1>' + esc(cfg.heading) + '</h1><p class="mut">' + esc(cfg.sub) + '</p>'
+      + '<div class="cards"><div class="cd"><span class="rn">1</span><b>The exam</b><small>' + n + ' questions in ' + cfg.parts.length + ' ' + (ie ? 'passages' : 'parts') + '. You have <b>' + mins + ' minutes</b>. Move between the pages whenever you like. The clock turns red in the last five minutes and the exam closes by itself at zero.</small></div>'
+      + '<div class="cd"><span class="rn">2</span><b>Your tools</b><small>Drag the bar in the middle to give the text or the questions more room. The menu changes the text size and the colours. The notes box is yours.</small></div>'
+      + '<div class="cd"><span class="rn">3</span><b>Your result</b><small>First only your mark, with one optional retake. Then every question with the words in the text behind it.</small></div></div>'
+      + '<button class="go" id="go1">Start the exam →</button></div>');
+    if ($("mxback")) $("mxback").onclick = function(){ try { cfg.onBack(); } catch (e) {} };
+    $("go1").onclick = function(){ exam(); };
+  }
+  function passHtml(p){ return (p.passage || "").replace(/\{\{(\d+)\}\}/g, function(m, n){ return blank(+n); }); }
+  function examRD(){
+    S.stage = "exam"; clearT(); save();
+    var left = (cfg.mins || 60) * 60, fs = 16, hc = 0, pane = "r";
+    S.endAt = S.resumeEnd || (Date.now() + left * 1000); S.resumeEnd = 0; save();
+    function draw(){
+      var p = cfg.parts[S.part], single = !!p.single;
+      setHTML('<div class="rdhost"></div>');
+      var root = R.querySelector(".mx"); root.classList.add("rd"); if (hc) root.classList.add("hc" + hc); root.style.setProperty("--fs", fs + "px");
+      var tabs = cfg.parts.map(function(pp, i){ return '<button class="tab' + (i === S.part ? " on" : "") + '" data-p="' + i + '" style="border-radius:8px;padding:6px 12px">' + esc(pp.id) + '<small></small></button>'; }).join("");
+      root.innerHTML = '<style>' + CSS + '</style>' + topbar("Unit " + cfg.unit + " · reading")
+        + '<div class="rdtop">' + tabs + '<span style="flex:1"></span><span class="tmr" id="rdt">' + mmss(Math.max(0, Math.round((S.endAt - Date.now()) / 1000))) + '</span><button class="tb2" id="rdm">☰ Menu</button></div>'
+        + '<div class="rdmain ' + (single ? "rdsingle " : "") + (pane === "l" ? "sl" : "sr") + '" id="rdmain"><div class="rdsw"><button class="pill' + (pane === "l" ? " on" : "") + '" id="swl">📖 Text</button><button class="pill' + (pane === "r" ? " on" : "") + '" id="swr">✍ Questions</button></div>'
+        + '<div class="rdl" id="rdl">' + (single ? "" : passHtml(p)) + '</div><div class="rdres" id="rdres"></div><div class="rdr" id="rdr">' + partHtml(p) + (single ? '<div class="paper rdp1" style="border-radius:10px;margin-top:10px">' + passHtml(p) + '</div>' : '') + '<div id="rdn" class="hide"><div class="ttl">Notes</div><textarea class="nts" id="nts" placeholder="Your notes. Nobody else sees them."></textarea></div></div></div>'
+        + '<div class="rdbot">' + navHtml(S.part) + '<span style="flex:1"></span><button class="go" id="fin">Submit my answers</button></div>';
+      wire(R); wireNav(); refreshNav();
+      [].forEach.call(R.querySelectorAll(".tab[data-p]"), function(b){ b.onclick = function(){ S.part = +b.getAttribute("data-p"); save(); draw(); }; });
+      $("fin").onclick = confirmFinish;
+      var nt = $("nts"); if (nt){ nt.value = S.notes[S.part] || ""; nt.oninput = function(){ S.notes[S.part] = nt.value; }; }
+      $("rdm").onclick = function(){ menu(); };
+      var sl = $("swl"), sr = $("swr"); if (sl){ sl.onclick = function(){ pane = "l"; $("rdmain").className = "rdmain sl" + (single ? " rdsingle" : ""); sl.classList.add("on"); sr.classList.remove("on"); }; sr.onclick = function(){ pane = "r"; $("rdmain").className = "rdmain sr" + (single ? " rdsingle" : ""); sr.classList.add("on"); sl.classList.remove("on"); }; }
+      var rs = $("rdres"), lp = $("rdl"), drag = false;
+      rs.onpointerdown = function(e){ drag = true; try { rs.setPointerCapture(e.pointerId); } catch (x) {} };
+      rs.onpointermove = function(e){ if (!drag) return; var r0 = $("rdmain").getBoundingClientRect(), w = Math.max(220, Math.min(r0.width - 280, e.clientX - r0.left)); lp.style.flex = "0 0 " + w + "px"; };
+      rs.onpointerup = function(){ drag = false; };
+      tick();
+    }
+    function menu(){
+      var m = document.createElement("div"); m.className = "modal";
+      m.innerHTML = '<div><h2>Menu</h2><p><b>Text size</b></p><div class="bar" style="justify-content:flex-start"><button class="pill" id="mfs-">A−</button><button class="pill" id="mfs+">A+</button></div><p><b>Colours</b></p><div class="bar" style="justify-content:flex-start"><button class="pill" id="mh0">Normal</button><button class="pill" id="mh1">Yellow on black</button><button class="pill" id="mh2">Black on cream</button></div><p><b>Notes</b></p><button class="pill" id="mnt">Show / hide the notes box</button><div class="bar"><span></span><button class="go" id="mok">Close</button></div></div>';
+      R.querySelector(".mx").appendChild(m);
+      function redraw(){ m.remove(); draw(); }
+      m.querySelector("#mfs-").onclick = function(){ fs = Math.max(13, fs - 2); redraw(); };
+      m.querySelector("#mfs\\+").onclick = function(){ fs = Math.min(26, fs + 2); redraw(); };
+      [0, 1, 2].forEach(function(k){ m.querySelector("#mh" + k).onclick = function(){ hc = k; redraw(); }; });
+      m.querySelector("#mnt").onclick = function(){ m.remove(); var e = $("rdn"); if (e) e.classList.toggle("hide"); };
+      m.querySelector("#mok").onclick = function(){ m.remove(); };
+    }
+    function tick(){
+      clearT(); var iv = setInterval(function(){
+        var t = Math.round((S.endAt - Date.now()) / 1000), e = $("rdt");
+        if (e){ e.textContent = mmss(t); e.classList.toggle("red", t <= 300); }
+        if (t <= 0){ clearInterval(iv); finish(); }
+      }, 1000); timers.push(iv);
+    }
+    S.redraw = draw; draw();
+  }
+
   /* ---------- result ---------- */
   function finish(){
     if (S.done) return; S.done = true; clearT(); stopAudio();
@@ -252,9 +329,9 @@ function MockExam(cfg){
   /* 1. only the mark, and one optional retake (the same exam once more, best mark counts) */
   function score(res){
     var pct = Math.round(100 * res.score / res.total), col = pct >= 80 ? "#12805c" : pct >= 60 ? "#d98e04" : "#c62828", can = !S.retook;
-    setHTML(topbar("Result") + '<div class="wrap"><h1 style="text-align:center">Your listening result</h1>'
+    setHTML(topbar("Result") + '<div class="wrap"><h1 style="text-align:center">Your ' + WORD + ' result</h1>'
       + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
-      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie && res.total === 40 ? '<div class="cd"><b>' + band(res.score) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
+      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie && res.total === 40 ? '<div class="cd"><b>' + (rd ? rband(res.score) : band(res.score)) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
       + (can ? '<div style="text-align:center;margin:22px 0 8px"><p class="mut" style="margin:0 0 10px">You have <b>one</b> chance to take the exam again before you see the explanations. Your best mark counts.</p><div style="margin-bottom:8px"><span style="display:inline-block;background:#ffd84d;color:#3b2d00;font-weight:800;font-size:13px;letter-spacing:.3px;border-radius:999px;padding:5px 14px;box-shadow:0 2px 8px rgba(255,190,0,.5)">⭐ TEACHER RECOMMENDS</span></div><button class="go" id="mxrt" style="font-size:19px;padding:15px 34px;background:#12805c;box-shadow:0 6px 18px rgba(18,128,92,.4)">🔥 Retake the exam and beat my score</button></div>'
         + '<div style="text-align:center;margin-top:26px"><button id="mxmv" style="background:none;border:0;color:#8a94ab;font-size:12px;text-decoration:underline;cursor:pointer">No retake: move on and see the explanations</button></div>'
         : '<div style="text-align:center;margin:22px 0 8px"><p class="mut">The retake is used. Your best mark is kept.</p><button class="go" id="mxmv">See the explanations →</button></div>') + '</div>');
@@ -268,13 +345,13 @@ function MockExam(cfg){
       return res.rows.filter(function(r){ return filt === "all" || !r.ok; }).map(function(r){
         return '<div class="rv ' + (r.ok ? "g" : "b") + '"><div class="h"><b class="n">' + r.n + '</b><span>' + esc(r.text) + '</span><i>' + (r.ok ? "✔" : "✖") + '</i></div><div class="d">'
           + (r.ok ? 'Your answer: <strong>' + esc(r.said) + '</strong>' : 'You wrote: <s>' + esc(r.said || "(empty)") + '</s> &nbsp; Correct: <strong>' + esc(r.right) + '</strong>')
-          + (r.ev ? '<div class="ev">🎧 “' + esc(r.ev) + '”' + (r.t != null && ie ? ' <button class="pill" data-seek="' + r.t + '">▶ ' + mmss(r.t) + '</button>' : '') + '</div>' : '') + '</div></div>'; }).join("");
+          + (r.ev ? '<div class="ev">' + (rd ? "📖" : "🎧") + ' “' + esc(r.ev) + '”' + (r.t != null && ie ? ' <button class="pill" data-seek="' + r.t + '">▶ ' + mmss(r.t) + '</button>' : '') + '</div>' : '') + '</div></div>'; }).join("");
     }
     setHTML(topbar("Explanations") + '<div class="wrap"><h1 style="text-align:center">Explanations</h1>'
       + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
-      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie && res.total === 40 ? '<div class="cd"><b>' + band(res.score) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
-      + (ie ? '<div class="rvp"><b>🎧 Review audio</b><audio id="ra" controls preload="none"></audio><span class="mut">Free to play, pause and jump. Press a time to hear the sentence.</span></div>' : '')
-      + (cfg.onExit ? '<div style="text-align:center;margin:14px 0 4px"><button class="go" id="mxexit">Finish listening ✔</button></div>' : '') + '<div style="margin:12px 0"><button class="pill on" id="fa">All questions</button> <button class="pill" id="fm">Mistakes only (' + (res.total - res.score) + ')</button></div><div id="rl">' + list() + '</div></div>');
+      + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie && res.total === 40 ? '<div class="cd"><b>' + (rd ? rband(res.score) : band(res.score)) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
+      + (ie && !rd ? '<div class="rvp"><b>🎧 Review audio</b><audio id="ra" controls preload="none"></audio><span class="mut">Free to play, pause and jump. Press a time to hear the sentence.</span></div>' : '')
+      + (cfg.onExit ? '<div style="text-align:center;margin:14px 0 4px"><button class="go" id="mxexit">Finish ' + WORD + ' ✔</button></div>' : '') + '<div style="margin:12px 0"><button class="pill on" id="fa">All questions</button> <button class="pill" id="fm">Mistakes only (' + (res.total - res.score) + ')</button></div><div id="rl">' + list() + '</div></div>');
     function bind(){ [].forEach.call(R.querySelectorAll("[data-seek]"), function(b){ b.onclick = function(){ var a = $("ra"); recUrl(0).then(function(u){ if (!a.src) a.src = u; var go = function(){ a.currentTime = +b.getAttribute("data-seek") - 3; a.play(); }; if (a.readyState > 0) go(); else { a.onloadedmetadata = go; a.load(); } }); }; }); }
     bind();
     if ($("mxexit")) $("mxexit").onclick = function(){ try { cfg.onExit(res); } catch (e) {} };
@@ -285,8 +362,9 @@ function MockExam(cfg){
   /* ---------- derive multi-answer keys ---------- */
   cfg.parts.forEach(function(p){ p.blocks.forEach(function(b){ if (b.t === "multi1") K[b.n].m1 = "x" + b.n; }); });
   GR.forEach(function(g2){ g2.forEach(function(n){ K[n].multi = g2.join("-"); K[n].group = g2; }); });
-  cfg.parts.forEach(function(p){ if (!p.qs){ p.qs = []; p.blocks.forEach(function(b){ var m = JSON.stringify(b).match(/\{\{\d+\}\}/g) || []; m.forEach(function(x){ p.qs.push(+x.replace(/\D/g, "")); }); if (b.n && !Array.isArray(b.n)) p.qs.push(b.n); if (b.n && Array.isArray(b.n)) b.n.forEach(function(n){ p.qs.push(n); }); if (b.r && b.t === "match") b.r.forEach(function(r){ p.qs.push(r[0]); }); }); p.qs = p.qs.filter(function(n, i, arr){ return typeof n === "number" && K[n] && arr.indexOf(n) === i; }); p.qs.sort(function(a, b){ return a - b; }); } });
-  return {start: intro, state: S, destroy: function(){ try { clearT(); stopAudio(); } catch (x) {} }, showResult: function(r, retook, explainNow){ S.done = true; S.result = r; S.best = r; S.retook = !!retook; S.stage = "result"; result(r, explainNow); }, skip: function(){ if (A && A.duration && isFinite(A.duration)) A.currentTime = Math.max(0, A.duration - 4); }};
+  cfg.parts.forEach(function(p){ if (!p.qs){ p.qs = []; (JSON.stringify(p.passage || "").match(/\{\{\d+\}\}/g) || []).forEach(function(x){ p.qs.push(+x.replace(/\D/g, "")); });
+    p.blocks.forEach(function(b){ var m = JSON.stringify(b).match(/\{\{\d+\}\}/g) || []; m.forEach(function(x){ p.qs.push(+x.replace(/\D/g, "")); }); if (b.n && !Array.isArray(b.n)) p.qs.push(b.n); if (b.n && Array.isArray(b.n)) b.n.forEach(function(n){ p.qs.push(n); }); if (b.r && b.t === "match") b.r.forEach(function(r){ p.qs.push(r[0]); }); }); p.qs = p.qs.filter(function(n, i, arr){ return typeof n === "number" && K[n] && arr.indexOf(n) === i; }); p.qs.sort(function(a, b){ return a - b; }); } });
+  return {start: intro, resumeExam: function(best, retook, rs){ S.done = false; if (best){ S.best = best; S.result = best; } S.retook = !!retook; S.ans = rs.ans || {}; S.part = rs.part || 0; S.resumeEnd = rs.endAt || 0; examRD(); }, state: S, destroy: function(){ try { clearT(); stopAudio(); } catch (x) {} }, showResult: function(r, retook, explainNow){ S.done = true; S.result = r; S.best = r; S.retook = !!retook; S.stage = "result"; result(r, explainNow); }, skip: function(){ if (A && A.duration && isFinite(A.duration)) A.currentTime = Math.max(0, A.duration - 4); }};
 }
 g.MockExam = MockExam;
 })(window);

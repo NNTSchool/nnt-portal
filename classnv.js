@@ -365,6 +365,8 @@
   function syncP(){ var p = statusSync(); return p ? Promise.race([p.catch(function(){}), new Promise(function(r){ setTimeout(r, 8000); })]) : Promise.resolve(); }
   function synced(fn){ var d = false, g = function(){ if (!d){ d = true; fn(); } }; var p = statusSync(); if (!p){ g(); return; } p.then(g, g); setTimeout(g, 8000); }
   var RW = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1};
+  var RMOCK = {14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};   /* full reading mocks (Units 14-20) */
+  var RWR = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};   /* units whose reading is open */
   var LIS = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};   /* units whose listening is published; reading opens at once for the others */
   /* the drilling takes the whole screen, like the classic tests; the hub gives it back */
   function goFS(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen || d.msRequestFullscreen; try { var p = f && f.call(d); if (p && p.then) p.then(function(){ try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(["Escape"]).catch(function(){}); } catch (e) {} }, function(){}); } catch (e) {} }
@@ -389,14 +391,14 @@
     function link(){ return '<div class="fl"><svg viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M2 12H108" stroke="currentColor" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/><path d="M100 4l12 8-12 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>10 min break</span></div>'; }
     page(top() + '<div class="hero" style="padding:6px 8px 0"><h2>Unit ' + S.unit + '</h2><p class="sub">Your path today: three drillings, with a break between them</p></div>'
       + '<div class="fch">' + card("hl", "🎧", "Listening drilling", !LIS[S.unit] ? "Coming soon" : (S.lisDone && S.lisDone[S.unit]) ? "Done ✔ · you can redo it" : "Start here", "about 60 min", !!LIS[S.unit], 1) + link()
-      + card("hr", "📖", "Reading drilling", (S.rdDone && S.rdDone[S.unit]) ? "Done ✔ · you can redo it" : "Passage + questions", "about 30 min", RW[S.unit] && opn("read"), 2) + link()
+      + card("hr", "📖", RMOCK[S.unit] ? "Reading mock" : "Reading drilling", (S.rdDone && S.rdDone[S.unit]) ? "Done ✔ · you can redo it" : RMOCK[S.unit] ? "Full exam · 60 minutes" : "Passage + questions", RMOCK[S.unit] ? "about 60 min" : "about 30 min", RWR[S.unit] && opn("read"), 2) + link()
       + card("hw", "✍️", "Writing drilling", (S.wrDone && S.wrDone[S.unit]) ? "Done ✔ · you can redo it" : "Write · feedback · rewrite", "about 40 min", RW[S.unit] && opn("write"), 3) + '</div><p class="sub" id="hlk" style="text-align:center;margin-top:14px;min-height:22px"></p>');
     if (S.lisDone && S.lisDone[S.unit] && S.rdDone && S.rdDone[S.unit] && S.wrDone && S.wrDone[S.unit]){ var kb = document.createElement("div"); kb.style.cssText = "text-align:center;margin:18px 0 6px"; kb.innerHTML = '<button class="go" id="hkey" style="font-size:20px;padding:16px 28px">🔑 Get my class key</button>'; el("hlk").parentNode.insertBefore(kb, el("hlk")); el("hkey").onclick = function(){ unitDone(); }; }
     /* never start a stage before the saved progress has arrived: a student must not begin from zero because the answer was slow */
     function wait_(f){ return f; }   /* no waiting gate: a slow answer must never lock a student out */
     el("cb").onclick = path; el("hl").onclick = !LIS[S.unit] ? function(){ lockMsg(this, "🎧 The listening for this unit is coming soon."); } : wait_(function(){ goFS(); (MOCKU[S.unit] ? startMock : S.unit > 1 ? startPart4 : startPart)(); });
-    el("hr").onclick = RW[S.unit] && opn("read") ? wait_(function(){ goFS(); startReading(); }) : function(){ lockMsg(this, RW[S.unit] ? "🔒 Finish the listening drilling first." : ""); };
-    el("hw").onclick = RW[S.unit] && opn("write") ? wait_(function(){ goFS(); startWriting(); }) : function(){ lockMsg(this, RW[S.unit] ? "🔒 Finish the reading drilling first." : ""); };
+    el("hr").onclick = RWR[S.unit] && opn("read") ? wait_(function(){ goFS(); (RMOCK[S.unit] ? startReadMock : startReading)(); }) : function(){ lockMsg(this, RWR[S.unit] ? "🔒 Finish the listening drilling first." : ""); };
+    el("hw").onclick = RW[S.unit] && opn("write") ? wait_(function(){ goFS(); startWriting(); }) : function(){ lockMsg(this, RW[S.unit] ? "🔒 Finish the reading drilling first." : "✍️ The writing for this unit is coming soon."); };
     if (S.testacct){
       var tb = document.createElement("div"); tb.style.cssText = "text-align:center;margin:18px auto 0;max-width:640px;padding:12px;border:2px dashed #9aa8d6;border-radius:14px;color:#10204a";
       tb.innerHTML = '<b>🧪 Test account: skip</b><div style="font-size:13px;margin:2px 0 8px;opacity:.75">Only this account can skip. Everything else works like for a student.</div>'
@@ -780,6 +782,50 @@
         retake: true, onBack: function(){ hub(); }, onDone: mockSave, onRetake: mockRetake, onExit: mockFinish});
       S.mx = X;
       if (sv && sv.res && sv.res.rows) X.showResult(sv.res, sv.retook); else X.start();
+    }).catch(function(){ page(top() + '<div class="card warn"><h2>This mock is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = hub; });
+  }
+
+  /* ---------- Full reading mock (Units 14-20): the exam runs in mockexam.js ---------- */
+  /* The result is kept on this phone AND on the server (the same "draft" place the old reading used) the moment the exam is handed in, so a result can never be lost.
+     While the exam is running, the answers and the finishing time are kept too, so a power cut or a closed tab brings the student back to the same answers and the same clock. */
+  var RM = {res: null, retook: false};
+  function rmStore(d, now){
+    d.sig = "rdmock"; d.rm = 1; d.at = Date.now();
+    try { localStorage.setItem(dKey("read"), JSON.stringify(d)); } catch (e) {}
+    if (now || !S.dsrv || Date.now() - S.dsrv > 8000){ S.dsrv = Date.now(); flushLog("read", {draft: d}); }
+  }
+  function rmSave(st){
+    if (!st || st.stage !== "exam") return;
+    rmStore({ans: st.ans || {}, endAt: st.endAt || 0, part: st.part || 0, res: RM.res, retook: RM.retook});
+  }
+  function rmDone(res, st){ RM.res = res; RM.retook = !!(st && st.retook); rmStore({ans: {}, endAt: 0, part: 0, res: res, retook: RM.retook}, true); }
+  /* the retake is closed the moment it is started, so it can never be used twice */
+  function rmRetake(){ RM.retook = true; rmStore({ans: {}, endAt: 0, part: 0, res: RM.res, retook: true}, true); }
+  function rmFinish(res){
+    clearDrafts("read"); S.rdAccMock = Math.round(100 * res.score / Math.max(1, res.total));
+    flushLog("read", {done: true, acc: S.rdAccMock, draft: null});
+    S.rdDone = S.rdDone || {}; S.rdDone[S.unit] = true; S.nextKind = "read"; stageBreak("READING DONE ✔", nextStage);
+  }
+  function startReadMock(){
+    var u = S.unit;
+    page(top() + '<div class="hero"><h2>Loading the reading mock…</h2></div>'); el("cb").onclick = hub; S.cur = "read";
+    Promise.all([wrTrack(), syncP()]).then(function(r){
+      var tr = r[0] === "ml" ? "ml" : "ie";
+      return getFile("c" + u + "_r" + tr, "rmock" + u + tr + ".json").then(function(b){ return JSON.parse(new TextDecoder().decode(b)); });
+    }).then(function(D){
+      if (!S.t0) S.t0 = Date.now();
+      S.cur = "read"; S.P = null; S.L = null; S.R = null; S.sig = null;
+      var sv = stDone("read") ? null : loadDraft("read"); if (sv && !sv.rm) sv = null;
+      page(top() + '<div class="hero"><h2>Loading the reading mock…</h2></div>');   /* closes anything left open, then the mock takes the whole screen */
+      S.cur = "read"; S.sig = null;
+      var box = document.createElement("div"); box.id = "mxroot"; box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;overflow:auto;background:#fff;-webkit-overflow-scrolling:touch"; document.body.appendChild(box);
+      RM = {res: (sv && sv.res) || null, retook: !!(sv && sv.retook)};
+      var X = MockExam({root: box, kind: "read", track: D.track, unit: u, title: D.title, heading: D.heading, sub: D.sub, mins: D.mins, key: D.key, groups: D.groups, parts: D.parts,
+        retake: true, onBack: function(){ hub(); }, onSave: rmSave, onDone: rmDone, onRetake: rmRetake, onExit: rmFinish});
+      S.mx = X;
+      if (sv && sv.endAt && sv.endAt > Date.now() - 6 * 3600 * 1000) X.resumeExam(sv.res, sv.retook, sv);
+      else if (sv && sv.res && sv.res.rows) X.showResult(sv.res, sv.retook);
+      else X.start();
     }).catch(function(){ page(top() + '<div class="card warn"><h2>This mock is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = hub; });
   }
   function l4Intro(){
