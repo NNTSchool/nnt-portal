@@ -26,6 +26,10 @@ function mount(host,U,o){
  o=o||{}; var d=DATA[U]; if(!d||!host) return false;
  if(!document.getElementById("vq-css")){var s=document.createElement("style");s.id="vq-css";s.textContent=CSS;document.head.appendChild(s);}
  var PASS=50,NQ=60,st={},VBS={"the":1};
+ var DK=o.draftKey||("nnt_vdraft_"+U);
+ function dget(){try{var j=JSON.parse(localStorage.getItem(DK)||"null");if(j&&j.U===U&&j.Q&&j.Q.length>=NQ&&j.A&&j.A.length===j.i&&j.i<j.Q.length&&Date.now()-j.at<6048e5)return j;}catch(e){}return null;}
+ function dput(){try{localStorage.setItem(DK,JSON.stringify({U:U,Q:st.Q,i:st.i,A:st.A,at:Date.now()}));}catch(e){}}
+ function ddel(){try{localStorage.removeItem(DK);}catch(e){}}
  function items(){return d.words.map(function(x){return{w:x[0],d:x[1],z:x[2],k:"word"};}).concat(d.extra.map(function(x){return{w:x[0],d:x[1],z:x[2],k:"extra"};})).concat(d.chunks.map(function(x){return{w:x[0],d:x[1],z:x[2],k:"chunk"};}));}
  function grp(w){var g=d.groups;for(var i=0;i<g.length;i++)if(g[i].indexOf(w)>-1)return i;return -1;}
  function root(h){host.innerHTML='<div class="vq">'+h+'</div>';}
@@ -69,17 +73,17 @@ function mount(host,U,o){
   for(var n=0;n<30;n++){var bad=false,r=1;for(var i=1;i<Q.length;i++){if(Q[i].o.indexOf(Q[i].a)==Q[i-1].o.indexOf(Q[i-1].a)){r++;if(r>2){Q[i].o=shuf(Q[i].o);bad=true;}}else r=1;}if(!bad)break;}
   return Q;
  }
- function quiz(){st.Q=makeQ();st.i=0;st.A=[];qshow();}
+ function quiz(){st.Q=makeQ();st.i=0;st.A=[];dput();qshow();}
  function qshow(){
   var q=st.Q[st.i],n=st.Q.length;
   root(top()+'<div class="top"><small>Question '+(st.i+1)+' of '+n+'</small><small>Need '+PASS+'</small></div><div class="bar"><i style="width:'+Math.round(100*st.i/n)+'%"></i></div>'
   +'<div class="q">'+q.stem+'</div>'+q.o.map(function(x,k){return '<button type="button" class="opt" data-k="'+k+'">'+esc(x)+'</button>';}).join("")
   +'<button type="button" class="b" id="vqn" disabled style="width:100%;margin-top:4px">'+(st.i==n-1?"Finish":"Next")+' →</button>');
   var sel=-1;[].forEach.call(host.querySelectorAll(".opt"),function(b){b.onclick=function(){sel=+b.getAttribute("data-k");[].forEach.call(host.querySelectorAll(".opt"),function(x){x.classList.toggle("on",x===b);});document.getElementById("vqn").disabled=false;};});
-  document.getElementById("vqn").onclick=function(){if(sel<0)return;st.A.push(q.o[sel]);st.i++;if(st.i>=n)result();else qshow();};
+  document.getElementById("vqn").onclick=function(){if(sel<0)return;st.A.push(q.o[sel]);st.i++;if(st.i>=n)result();else{dput();qshow();}};
  }
  function result(){
-  var sc=0,miss=[];st.Q.forEach(function(q,i){if(st.A[i]===q.a)sc++;else miss.push(q.w);});
+  ddel();var sc=0,miss=[];st.Q.forEach(function(q,i){if(st.A[i]===q.a)sc++;else miss.push(q.w);});
   var seen={},mm=miss.filter(function(w){if(seen[w.w])return false;seen[w.w]=1;return true;}),ok=sc>=PASS&&st.Q.length>=NQ;
   try{o.onResult&&o.onResult(sc,st.Q.length,ok);}catch(e){}
   root(top()+'<div class="res"><div class="big '+(ok?"pass":"fail")+'">'+sc+'<small> / '+st.Q.length+'</small></div><h2>'+(ok?"You passed! ✅":"Not yet. You need "+PASS+".")+'</h2>'
@@ -89,7 +93,11 @@ function mount(host,U,o){
   if(ok)document.getElementById("vqd").onclick=function(){o.onDone&&o.onDone();};else{document.getElementById("vqr").onclick=cards;document.getElementById("vqt").onclick=quiz;}
  }
  window.__VQ_TEST={makeQ:makeQ,items:items,st:st};
- cards(); return true;
+ var dr=o.reviewOnly?null:dget();
+ if(dr){root(top()+'<div class="res"><div class="big">👋</div><h2>Welcome back</h2><p class="sub">You were on question '+(dr.i+1)+' of '+dr.Q.length+'. Your answers are saved.</p></div><div class="row"><button class="b s" id="vqs" type="button">Start again</button><button class="b" id="vqc" type="button">Continue →</button></div>');
+  document.getElementById("vqc").onclick=function(){st.Q=dr.Q;st.i=dr.i;st.A=dr.A;qshow();};document.getElementById("vqs").onclick=function(){ddel();cards();};}
+ else cards();
+ return true;
 }
 window.NNTVocab={mount:mount,has:function(u){return !!DATA[u];},NEED:50,TOTAL:60};
 })();

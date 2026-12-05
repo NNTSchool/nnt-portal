@@ -780,6 +780,7 @@
     function go(){
       page('<div id="nvvoc"></div>'); host = el("nvvoc");
       window.NNTVocab.mount(host, u, {
+        draftKey: "nnt_vdraft_" + String(tok() || "").slice(-10) + "_" + u,
         reviewOnly: !!review,
         onExit: function(){ CACHE = {}; unitPage(); },
         onResult: function(sc, tt, ok){
@@ -792,7 +793,7 @@
     }
     if (window.NNTVocab){ go(); return; }
     page('<h2>Opening the vocabulary…</h2>');
-    var sc = document.createElement("script"); sc.src = "vocab.js?v=1"; sc.onload = go;
+    var sc = document.createElement("script"); sc.src = "vocab.js?v=2"; sc.onload = go;
     sc.onerror = function(){ unitPage(); nvNote("The vocabulary could not open. Check your internet and try again."); };
     document.head.appendChild(sc);
   }
