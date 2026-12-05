@@ -1454,7 +1454,7 @@
     var left = '<h1 class="rpt" style="font-size:30px">' + esc(P.title) + '</h1><div class="qgh"><span class="qi">📝</span><div><b>' + esc(P.q) + '</b><small>' + esc(P.how) + '</small></div></div>'
       + '<div class="vh">' + esc(P.sh || "Pick one idea from each side") + '</div>' + side(0, (P.sl || ["👍 One side", "👎 The other side"])[0], "s1") + side(2, (P.sl || ["👍 One side", "👎 The other side"])[1], "s2")
       + '<div class="vh">Useful phrases</div><div class="wpb">' + FB.PHRASES.concat(P.handy ? [{h: "Handy phrases for this topic", l: P.handy}] : []).map(function(g){ return '<div><h4>' + esc(g.h) + '</h4><ul>' + g.l.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div>'; }).join("") + '</div>'
-      + '<div class="vh">Unit ' + S.unit + ' words and chunks · they turn green when you use them</div><div class="wch">' + FB.CHUNKS.map(function(c){ return '<span data-c="' + esc(c[0]) + '">' + esc(c[0]) + '</span>'; }).join("") + '</div>';
+      + '<div class="vh">Unit ' + S.unit + ' words and chunks · they turn green when you use them</div><div class="wch">' + FB.CHUNKS.map(function(c){ return '<span data-c="' + esc(c[0]) + '">' + esc(/^handy topic phrases$/i.test(c[0]) ? "any handy phrase above" : c[0]) + '</span>'; }).join("") + '</div>';
     wrEditor(left, W.text);
     [].forEach.call(document.querySelectorAll(".widea"), function(bt){ bt.onclick = function(){ var sd = +bt.getAttribute("data-s"); W.ideas[sd] = +bt.getAttribute("data-i");
       [].forEach.call(document.querySelectorAll('.widea[data-s="' + sd + '"]'), function(x){ x.classList.toggle("on", x === bt); }); var oi = el("own" + sd); oi.style.display = bt.classList.contains("own") ? "block" : "none"; if (bt.classList.contains("own")) oi.focus(); }; });

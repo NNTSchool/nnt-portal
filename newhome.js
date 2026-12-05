@@ -620,7 +620,7 @@
   function skipBox(f){
     var b = function(step, t){ return '<button type="button" class="go nvsk" data-s="' + step + '" style="margin:4px 6px 0 0;padding:9px 13px;font-size:15px;background:linear-gradient(135deg,#7a8bff,#5b6cff)">⏭ ' + t + '</button>'; }, x = '';
     if (f){
-      if (!f.all) x += b("videos", "Skip the videos"); else if (!f.tOK) x += b("test", "Skip the home test"); else if (!f.wOK) x += b("essay", S.unit <= 10 ? "Skip the summary" : "Skip the writing"); else if (VOCU[S.unit] && !vocOK(S.unit)) x += b("vocab", "Skip the vocabulary"); else if (!f.sOK) x += b("speak", "Skip the speaking");
+      if (!f.all) x += b("videos", "Skip the videos"); else if (!f.tOK) x += b("test", "Skip the home test"); else if (!f.wOK) x += b("essay", "Skip the summary"); else if (VOCU[S.unit] && !vocOK(S.unit)) x += b("vocab", "Skip the vocabulary"); else if (!f.sOK) x += b("speak", "Skip the speaking");
       if (!f.key) x += b("home", "Skip all home steps");
       x += b("unit", "Skip the whole unit (home + class)");
     }
@@ -696,7 +696,7 @@
       h += node(k2, tOK ? (st.cancelled ? "✕" : "✓") : "2", b2);
       /* 3 writing */
       var k3 = wOK ? "done" : tOK ? "now" : "wait", b3;
-      var SM = S.unit <= 10; /* units with the new read-and-summarise step */
+      var SM = true; /* every unit (1-20) uses the read-and-summarise file at home */
       if (wOK) b3 = '<b>' + (SM ? 'Read and summarise' : 'Writing') + '</b><small>Done</small>';
       else if (tOK) b3 = SM ? '<b>Read and summarise</b><small>Read a short article, then write a summary from memory · 30 minutes · at least 200 words. Do it in one go.</small><button class="go" id="nvstartwrite" type="button" style="' + cta + '">Start</button>' : '<b>Writing</b><small>' + (S.track === "ie" ? "40 minutes · at least 250 words" : "30 minutes · at least 180 words") + '. Do it in one go.</small><button class="go" id="nvstartwrite" type="button" style="' + cta + '">Start the writing</button>';
       else b3 = SM ? '<b>Read and summarise</b><small>Opens after the home test · read an article and write about it</small>' : '<b>Writing</b><small>Opens after the home test · put the unit on paper</small>';
@@ -720,7 +720,7 @@
       h += key ? node("done", '<span class="kk">' + keySvg() + '</span>', '<b>Key earned</b><small>Your class test for Unit ' + S.unit + ' is open.' + (S.nav && !nvCDone(S.unit) && nvNext() !== null && !S.nav.vip ? ' <b style="color:#ffd23f">Finish it in the classroom to unlock Unit ' + nvNext() + '.</b>' : '') + '</small>') : node("wait", '<span class="kd">' + keySvg() + '</span>', '<b>The key</b><small>Finish all ' + (VOC ? 'five' : 'four') + ' steps and it opens your class test for Unit ' + S.unit + '.</small>');
       h += '</div></div>';
       if (S.teacher){ h += '<div class="st"><div class="n">👑</div><div><b>Teacher: open any step</b><small>Your time and results are still recorded. Nothing is blocked for you.</small></div></div>'
-          + '<button class="go" id="nvtt" type="button">Home test</button> <button class="go" id="nvtw" type="button" style="margin-left:6px">' + (S.unit <= 10 ? 'Summary' : 'Writing') + '</button> ' + (VOC ? '<button class="go" id="nvtv" type="button" style="margin-left:6px">Vocabulary</button>' : '') + '<button class="go" id="nvts" type="button" style="margin-left:6px">Speaking</button>'; }
+          + '<button class="go" id="nvtt" type="button">Home test</button> <button class="go" id="nvtw" type="button" style="margin-left:6px">' + 'Summary' + '</button> ' + (VOC ? '<button class="go" id="nvtv" type="button" style="margin-left:6px">Vocabulary</button>' : '') + '<button class="go" id="nvts" type="button" style="margin-left:6px">Speaking</button>'; }
       if (S.testacct && !S.teacher) h += skipBox({all: all, tOK: tOK, wOK: wOK, sOK: sOK, key: key});
       page(h, true); if (S.testacct && !S.teacher) skipWire();
       if (tOK || wOK) nvSheets(tOK, wOK);
@@ -803,7 +803,7 @@
     try{ sessionStorage.setItem("nvauto", "speak"); }catch(e){}
     btn.disabled = true; btn.textContent = "Opening… this can take a few seconds.";
     rpc("nv_write", {tok: tok(), u: S.unit}).then(function(r){
-      if (!r || !r.ok){ btn.disabled = false; btn.textContent = S.unit <= 10 ? "Start" : "Start the writing"; if (r && r.err === "done") unitPage(); else nvNote("The writing is not ready. Tell your teacher."); return; }
+      if (!r || !r.ok){ btn.disabled = false; btn.textContent = "Start"; if (r && r.err === "done") unitPage(); else nvNote("The writing is not ready. Tell your teacher."); return; }
       return fetchDecrypt(r.path, r.key, function(f){ btn.textContent = "Opening… " + Math.round(f * 100) + "%"; }).then(function(buf){
         var html = new TextDecoder("utf-8").decode(buf);
         return shimP.then(function(shim){
@@ -813,7 +813,7 @@
           document.open(); document.write(html); document.close();
         });
       });
-    }).catch(function(e){ btn.disabled = false; btn.textContent = S.unit <= 10 ? "Start" : "Start the writing"; nvNote("Could not open the writing. Check the internet and try again."); });
+    }).catch(function(e){ btn.disabled = false; btn.textContent = "Start"; nvNote("Could not open the writing. Check the internet and try again."); });
   }
   /* ---------- speaking ---------- */
   function startSpeak(btn){
