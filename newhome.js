@@ -793,7 +793,7 @@
     }
     if (window.NNTVocab){ go(); return; }
     page('<h2>Opening the vocabulary…</h2>');
-    var sc = document.createElement("script"); sc.src = "vocab.js?v=2"; sc.onload = go;
+    var sc = document.createElement("script"); sc.src = "vocab.js?v=3"; sc.onload = go;
     sc.onerror = function(){ unitPage(); nvNote("The vocabulary could not open. Check your internet and try again."); };
     document.head.appendChild(sc);
   }

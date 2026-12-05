@@ -1097,6 +1097,7 @@
       try { var A = S.R.ans; [].forEach.call(document.querySelectorAll("#rdq .tf, #rdq .mq"), function(g){ var n = +g.parentNode.parentNode.getAttribute("data-n"); if (A[n]) [].forEach.call(g.children, function(b){ if (b.getAttribute("data-v") === A[n]) b.onclick(); }); });
         [].forEach.call(document.querySelectorAll("#rdq select.rsel"), function(c){ var n = +c.getAttribute("data-n"); if (A[n]){ c.value = A[n]; if (c.onchange) c.onchange(); } });
         [].forEach.call(document.querySelectorAll("input.rin[data-n]"), function(i){ var n = +i.getAttribute("data-n"); if (A[n] && !i.value) i.value = A[n]; if (i.value && i.oninput) i.oninput(); }); } catch (e) {}
+      try { var _sp = document.querySelector("#cnv .rsp"); if (_sp) _sp.dispatchEvent(new Event("change", {bubbles: true})); } catch (e) {}
     }).catch(function(){ page(top() + '<div class="card warn"><h2>The reading is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = hub; });
   }
   /* two-passage reading (units 12+): the passages arrive as D.passes (IELTS) and are turned into the same "parts" the Multi-level reading already uses */
@@ -1136,7 +1137,7 @@
       rs.onpointermove = function(e){ if (!drag) return; var r0 = sp.getBoundingClientRect(), w = Math.max(260, Math.min(r0.width - 300, e.clientX - r0.left)); sp.style.setProperty("--lw", w + "px"); };
       rs.onpointerup = rs.onpointercancel = function(){ drag = false; }; }
     var nk = dKey("rnotes"), zk = "nnt_rz", zl = 1; try { zl = parseFloat(localStorage.getItem(zk)) || 1; } catch (x) {}
-    function setZ(z){ zl = Math.max(.8, Math.min(1.5, z)); try { localStorage.setItem(zk, String(zl)); } catch (x) {} document.documentElement.style.setProperty("--rz", String(zl)); var l = el("rzl"); if (l) l.textContent = Math.round(zl * 100) + "%"; }
+    function setZ(z){ zl = Math.max(.8, Math.min(1.5, z)); try { localStorage.setItem(zk, String(zl)); } catch (x) {} sp.style.setProperty("--rz", String(zl)); var l = el("rzl"); if (l) l.textContent = Math.round(zl * 100) + "%"; }
     setZ(zl);
     rtm.insertAdjacentHTML("beforebegin", '<span class="rtl"><button type="button" id="rmb">☰ Menu</button><button type="button" id="rnb">📝 Notes</button></span>');
     function close(id){ var e = el(id); if (e) e.parentNode.removeChild(e); }
