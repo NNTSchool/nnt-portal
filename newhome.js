@@ -582,8 +582,8 @@
   }
   /* a small memory of the units already opened, so moving between units is instant; the fresh answer always follows */
   var CACHE = {};
-  /* ---------- Units 14-20: vocabulary step (flashcards + 60-question quiz, pass 50). It sits before the speaking, which gives the key. ---------- */
-  var VOCU = {14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};
+  /* ---------- Units 13-20: vocabulary step (flashcards + 60-question quiz, pass 50). It sits before the speaking, which gives the key. ---------- */
+  var VOCU = {13: 1, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1};
   function vocKey(u){ return "nnt_voc_" + String(tok() || "").slice(-10) + "_" + u; }
   function vocLocal(u){ var v = ls(vocKey(u)); return v ? String(v).split(":") : null; }       /* "1:score:total" once passed on this device */
   function vocOK(u){ return !VOCU[u] || !!(S.vsrv && S.vsrv[u] && S.vsrv[u].pass) || !!vocLocal(u); }
@@ -701,7 +701,7 @@
       else if (tOK) b3 = SM ? '<b>Read and summarise</b><small>Read a short article, then write a summary from memory · 30 minutes · at least 200 words. Do it in one go.</small><button class="go" id="nvstartwrite" type="button" style="' + cta + '">Start</button>' : '<b>Writing</b><small>' + (S.track === "ie" ? "40 minutes · at least 250 words" : "30 minutes · at least 180 words") + '. Do it in one go.</small><button class="go" id="nvstartwrite" type="button" style="' + cta + '">Start the writing</button>';
       else b3 = SM ? '<b>Read and summarise</b><small>Opens after the home test · read an article and write about it</small>' : '<b>Writing</b><small>Opens after the home test · put the unit on paper</small>';
       h += node(k3, wOK ? "✓" : "3", b3);
-      /* 4 vocabulary (Units 14-20 only) */
+      /* 4 vocabulary (Units 13-20 only) */
       if (VOC){
         var kv = vOK ? "done" : wOK ? "now" : "wait", bv;
         if (vOK) bv = '<b>Vocabulary</b><small>Done · passed</small><button class="go ghost" id="nvrevoc" type="button">Review the cards</button>';
@@ -793,7 +793,7 @@
     }
     if (window.NNTVocab){ go(); return; }
     page('<h2>Opening the vocabulary…</h2>');
-    var sc = document.createElement("script"); sc.src = "vocab.js?v=3"; sc.onload = go;
+    var sc = document.createElement("script"); sc.src = "vocab.js?v=4"; sc.onload = go;
     sc.onerror = function(){ unitPage(); nvNote("The vocabulary could not open. Check your internet and try again."); };
     document.head.appendChild(sc);
   }
