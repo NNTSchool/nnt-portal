@@ -29,13 +29,14 @@ var CSS = ''
 + '.mx .gate{position:fixed;inset:0;background:rgba(10,20,50,.93);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}'
 + '.mx .gate>div{background:#fff;border-radius:16px;max-width:520px;padding:28px 26px;text-align:center}.mx .gate .big{font-size:56px}'
 + '.mx .notes textarea{width:100%;min-height:340px;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;line-height:1.5;resize:vertical}'
-+ '.mx .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}'
++ '.mx .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap;height:auto;overflow:visible;background:none;border-radius:0}'
 + '.mx .aud{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px}.mx .aud i{width:10px;height:10px;border-radius:50%;background:#aaa;display:inline-block}.mx .aud.on i{background:var(--acc);animation:mxp 1s infinite}'
 + '@keyframes mxp{50%{opacity:.25}}'
 + '.mx .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}.mx .tab{border:1px solid var(--line);background:#fff;border-radius:8px 8px 0 0;padding:9px 16px;cursor:pointer;font-weight:700;color:var(--ink)}.mx .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}.mx .tab small{display:block;font-weight:400;font-size:11px;opacity:.85}'
 + '.mx .paper{border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px 20px;background:#fff;line-height:1.6}'
 + '.mx .qh{background:#14234a;color:#fff;border-radius:8px;padding:9px 14px;margin:18px 0 10px;font-weight:700}.mx .qh:first-child{margin-top:0}'
 + '.mx .ins{color:#3d4b6b;margin:6px 0;font-size:15px}.mx .ins b{color:var(--ink)}'
++ '.mx .qgh{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#d7f5ef,#d9e6ff 55%,#eadcff);border:2px solid #7f9de0;margin:18px 0 12px}.mx .qgh b{font-size:17px;display:block;color:#10204a}.mx .qgh small{display:block;font-size:14.5px;line-height:1.45;color:#2d3f73;margin-top:3px}.mx .qgh .qi{font-size:26px;line-height:1}.mx .qgh small b{display:inline;font-size:inherit}.mx .tw{display:inline-block;white-space:nowrap}.mx .rsum{margin:10px 0 14px;padding:16px 18px;border:2px solid #c9d4f5;border-radius:14px;background:#f7f9ff;line-height:2.15;font-size:17px;color:#1b2559}.mx .rsum .rsumt{font-weight:800;margin-bottom:6px;font-size:18px}.mx .rsum p{margin:0 0 6px}.mx .rsum .ttl{color:#1b2559;font-size:18px;font-weight:800;margin:0 0 6px}.mx .rsum .blk{border:0;background:none;padding:0;margin:0}.mx .rsum .blk ul{padding-left:22px;margin:2px 0 6px}.mx .rsum .blk li{margin:2px 0}.mx .rsum .blk .sub{font-weight:800;margin-top:6px}.mx .rsum table.tb{background:#fff}.mx .rsum input.bl{width:150px;font-size:16px;margin:0 3px;border:2px solid #9fb1e6;border-bottom-width:2px;border-radius:9px;background:#fff;padding:3px 8px}.mx .rsum input.bl:focus{border-color:#3e63d8;outline:0;box-shadow:0 0 0 3px rgba(62,99,216,.2)}.mx .rsum .nb{background:#3e63d8;border-radius:7px;font-size:13px;font-weight:800;padding:1px 6px}'
 + '.mx .ttl{font-size:17px;font-weight:700;margin:14px 0 6px;color:var(--blue)}'
 + '.mx .blk{border-left:4px solid var(--blue);background:var(--soft);padding:10px 16px;border-radius:0 8px 8px 0;margin:8px 0}.mx .blk ul{margin:4px 0;padding-left:20px}.mx .blk li{margin:4px 0}.mx .blk .sub{font-weight:700;margin-top:8px}'
 + '.mx input.bl{border:0;border-bottom:2px solid #7d8bb0;background:#fffbe6;width:130px;padding:2px 6px;margin:0 4px;font-size:15px;text-align:center;border-radius:3px 3px 0 0}.mx input.bl:focus{outline:2px solid var(--blue);background:#fff}.mx .nb{display:inline-block;background:var(--blue);color:#fff;border-radius:5px;font-weight:700;font-size:12px;padding:1px 6px;margin-right:3px}'
@@ -57,7 +58,7 @@ var CSS = ''
 + '.mx .rdmain{flex:1 1 auto;display:flex;min-height:0}.mx .rdl{flex:0 0 50%;overflow:auto;padding:18px 22px;line-height:1.65;border-right:1px solid var(--line);font-size:var(--fs,16px)}.mx .rdr{flex:1 1 0;overflow:auto;padding:16px 22px 30px;font-size:var(--fs,16px);min-width:0}'
 + '.mx .rdres{flex:0 0 8px;cursor:col-resize;background:linear-gradient(90deg,#fff,#dfe5f3,#fff)}.mx .rdl h3{margin:0 0 4px;font-size:1.2em}.mx .rdl .pl{margin:.7em 0}.mx .rdl .pnum{display:inline-block;min-width:1.6em;font-weight:800;color:var(--blue)}.mx .rdl .tx{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;background:#fcfdff}'
 + '.mx .rdl .by{color:var(--mut);font-size:.88em;margin:0 0 10px}.mx .rdsingle .rdl{display:none}.mx .rdsingle .rdres{display:none}.mx .rdsingle .rdr{max-width:900px;margin:0 auto}'
-+ '.mx .rdbot{flex:0 0 auto;border-top:1px solid var(--line);background:#f7f9fd;padding:6px 12px;display:flex;gap:10px;align-items:center;overflow-x:auto}.mx .rdbot .nav{margin:0;flex-wrap:nowrap}.mx .rdbot .go{padding:8px 16px;font-size:14px;white-space:nowrap}'
++ '.mx .rdbot{flex:0 0 auto;border-top:1px solid var(--line);background:#f7f9fd;padding:6px 12px;display:flex;gap:10px;align-items:center;overflow:visible}.mx .rdbot .nav{margin:0;flex-wrap:nowrap;flex:1 1 auto;min-width:0;overflow-x:auto;padding:2px 0}.mx .rdbot .go{padding:8px 16px;font-size:14px;white-space:nowrap;flex:0 0 auto}'
 + '.mx .rdsw{display:none}.mx .tfo{display:flex;gap:8px;flex-wrap:wrap}.mx .tfo label{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:#fff}.mx .tf .q{margin-bottom:6px}'
 + '.mx.hc1,.mx.hc1 .rdl,.mx.hc1 .rdr,.mx.hc1 .mc,.mx.hc1 .rdtop,.mx.hc1 .rdbot,.mx.hc1 .box,.mx.hc1 .blk,.mx.hc1 .rdl .tx{background:#000!important;color:#ffeb3b!important;border-color:#ffeb3b!important}.mx.hc2,.mx.hc2 .rdl,.mx.hc2 .rdr,.mx.hc2 .mc,.mx.hc2 .rdtop,.mx.hc2 .rdbot,.mx.hc2 .box,.mx.hc2 .blk,.mx.hc2 .rdl .tx{background:#fffbd0!important;color:#000!important}'
 + '.mx.hc1 .qh,.mx.hc1 .top{background:#222!important}.mx.hc1 input.bl,.mx.hc1 select{background:#111!important;color:#ffeb3b!important}.mx .nts{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}'
@@ -78,15 +79,26 @@ function MockExam(cfg){
   function setHTML(h){ R.innerHTML = '<div class="mx"><style>' + CSS + '</style>' + h + '</div>'; }
 
   /* ---------- blocks -> html ---------- */
-  function blank(n){ return '<span class="nb">' + n + '</span><input class="bl" data-n="' + n + '" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Question ' + n + '" value="' + esc(S.ans[n] || "") + '">'; }
+  function blank(n){ return '<span class="tw"><span class="nb">' + n + '</span><input class="bl" data-n="' + n + '" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Question ' + n + '" value="' + esc(S.ans[n] || "") + '"></span>'; }
   function inl(t){ return esc(t).replace(/\{\{(\d+)\}\}/g, function(m, n){ return blank(+n); }); }
   function lab(n, t){ labels[n] = String(t).replace(/\{\{\d+\}\}/g, "…"); }
   function sel(n, letters){ var v = S.ans[n] || ""; return '<select data-n="' + n + '" aria-label="Question ' + n + '"><option value="">--</option>' + letters.map(function(l){ return '<option value="' + l + '"' + (v === l ? " selected" : "") + '>' + l + '</option>'; }).join("") + '</select>'; }
   function blocksHtml(bl){
-    var h = "";
-    bl.forEach(function(b){
-      if (b.t === "qh") h += '<div class="qh">' + esc(b.x) + '</div>';
-      else if (b.t === "ins") h += '<p class="ins">' + inlB(b.x) + '</p>';
+    var h = "", sumOpen = false, GAPB = {p: 1, blk: 1, tbl: 1, sum: 1, ttl: 1};
+    function hasGap(b){ return b.t !== "ttl" && /\{\{\d+\}\}/.test(JSON.stringify(b)); }
+    function closeS(){ if (sumOpen){ h += '</div>'; sumOpen = false; } }
+    bl.forEach(function(b, bi){
+      if (!GAPB[b.t]) closeS();
+      if (b.t === "qh"){
+        var j = bi + 1, ins = (bl[j] && bl[j].t === "ins") ? bl[j] : null, gap = false;
+        for (var k = bi + 1; k < bl.length && bl[k].t !== "qh"; k++) if (hasGap(bl[k])) gap = true;
+        if (gap){ b._g = 1; if (ins) ins._skip = 1; h += '<div class="qgh"><span class="qi">' + (/summary/i.test(ins ? ins.x : "") ? "📝" : /table/i.test(ins ? ins.x : "") ? "🧩" : /sentence/i.test(ins ? ins.x : "") ? "✏️" : "🗒️") + '</span><div><b>' + esc(b.x) + '</b>' + (ins ? '<small>' + inlB(ins.x) + '</small>' : '') + '</div></div>'; }
+        else h += '<div class="qh">' + esc(b.x) + '</div>';
+        return;
+      }
+      if (GAPB[b.t] && !sumOpen){ var inG = false; for (var m = bi; m >= 0; m--){ if (bl[m].t === "qh"){ inG = !!bl[m]._g; break; } } if (inG){ h += '<div class="rsum">'; sumOpen = true; } }
+      if (b.t === "sum"){ h += (b.title ? '<div class="rsumt">' + esc(b.title) + '</div>' : '') + '<div>' + inl(b.x) + '</div>'; lab(+(b.x.match(/\{\{(\d+)\}\}/) || [0, 0])[1], b.x); (b.x.match(/\{\{\d+\}\}/g) || []).forEach(function(m2){ lab(+m2.replace(/\D/g, ""), b.x); }); }
+      else if (b.t === "ins"){ if (!b._skip) h += '<p class="ins">' + inlB(b.x) + '</p>'; }
       else if (b.t === "ttl") h += '<div class="ttl">' + esc(b.x) + '</div>';
       else if (b.t === "p"){ h += '<p>' + inl(b.x) + '</p>'; (b.x.match(/\{\{\d+\}\}/g) || []).forEach(function(m){ lab(+m.replace(/\D/g, ""), b.x); }); }
       else if (b.t === "blk"){ h += '<div class="blk">'; var open = false;
@@ -112,6 +124,7 @@ function MockExam(cfg){
       else if (b.t === "svg"){ h += '<div class="map">' + b.x + '</div>'; }
       else if (b.t === "tbl"){ h += '<table class="tb"><thead><tr>' + b.h.map(function(x){ return '<th>' + esc(x) + '</th>'; }).join("") + '</tr></thead><tbody>' + b.r.map(function(r){ return '<tr>' + r.map(function(c){ (String(c).match(/\{\{\d+\}\}/g) || []).forEach(function(m){ lab(+m.replace(/\D/g, ""), c); }); return '<td>' + inl(c) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>'; }
     });
+    closeS();
     return h;
   }
   function inlB(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
@@ -208,7 +221,9 @@ function MockExam(cfg){
     return h + '</div>';
   }
   function goQ(n, pi){ if ((ie || rd) && pi !== S.part){ S.part = pi; if (rd) S.redraw(); else drawPageIE(); } var el = R.querySelector('[data-n="' + n + '"],[data-g]'); var t = R.querySelector('input.bl[data-n="' + n + '"],select[data-n="' + n + '"],input[type=radio][data-n="' + n + '"]'); if (t){ t.scrollIntoView({block: "center", behavior: "smooth"}); try { t.focus(); } catch (e) {} } }
-  function wireNav(){ [].forEach.call(R.querySelectorAll(".nav button[data-q]"), function(b){ b.onclick = function(){ goQ(+b.getAttribute("data-q"), +b.getAttribute("data-p")); }; }); }
+  function wireNav(){ [].forEach.call(R.querySelectorAll(".nav button[data-q]"), function(b){ b.onclick = function(){ goQ(+b.getAttribute("data-q"), +b.getAttribute("data-p")); }; }); followNav(); }
+  /* the number strip at the bottom moves with the part the student is on */
+  function followNav(){ if (!rd) return; var nv = R.querySelector(".rdbot .nav"); if (!nv) return; var first = nv.querySelector('button[data-p="' + S.part + '"]'); if (!first) return; var pn = first.previousElementSibling; var tgt = (pn && pn.className === "pn") ? pn : first; nv.scrollLeft = Math.max(0, tgt.offsetLeft - nv.offsetLeft - 6); }
 
   /* IELTS: one recording, four pages */
   function examIE(){
@@ -282,7 +297,7 @@ function MockExam(cfg){
         + '<div class="rdtop">' + tabs + '<span style="flex:1"></span><span class="tmr" id="rdt">' + mmss(Math.max(0, Math.round((S.endAt - Date.now()) / 1000))) + '</span><button class="tb2" id="rdm">☰ Menu</button></div>'
         + '<div class="rdmain ' + (single ? "rdsingle " : "") + (pane === "l" ? "sl" : "sr") + '" id="rdmain"><div class="rdsw"><button class="pill' + (pane === "l" ? " on" : "") + '" id="swl">📖 Text</button><button class="pill' + (pane === "r" ? " on" : "") + '" id="swr">✍ Questions</button></div>'
         + '<div class="rdl" id="rdl">' + (single ? "" : passHtml(p)) + '</div><div class="rdres" id="rdres"></div><div class="rdr" id="rdr">' + partHtml(p) + (single ? '<div class="paper rdp1" style="border-radius:10px;margin-top:10px">' + passHtml(p) + '</div>' : '') + '<div id="rdn" class="hide"><div class="ttl">Notes</div><textarea class="nts" id="nts" placeholder="Your notes. Nobody else sees them."></textarea></div></div></div>'
-        + '<div class="rdbot">' + navHtml(S.part) + '<span style="flex:1"></span><button class="go" id="fin">Submit my answers</button></div>';
+        + '<div class="rdbot">' + navHtml(S.part) + '<button class="go" id="fin">Submit my answers</button></div>';
       wire(R); wireNav(); refreshNav();
       [].forEach.call(R.querySelectorAll(".tab[data-p]"), function(b){ b.onclick = function(){ S.part = +b.getAttribute("data-p"); save(); draw(); }; });
       $("fin").onclick = confirmFinish;

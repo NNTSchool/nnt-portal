@@ -12,7 +12,7 @@ var CSS=''
 +'.vq .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 14px 0 #2c3a97,0 26px 40px rgba(0,0,0,.35)}'
 +'.vq .front{background:linear-gradient(150deg,#5df2d6,#7aa2ff 60%,#c58bff);color:#0b1130}.vq .front .w{font-size:clamp(28px,9vw,40px);font-weight:800;line-height:1.1;word-break:break-word}'
 +'.vq .front .t{position:absolute;top:16px;left:18px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.65}.vq .front .h{position:absolute;bottom:16px;font-size:13px;font-weight:700;opacity:.65}'
-+'.vq .back{transform:rotateY(180deg);background:linear-gradient(160deg,#1f2a6e,#2b3a9a);border:2px solid #4458c9}.vq .back .d{font-size:18px;line-height:1.4;font-weight:600}.vq .back .u{margin-top:16px;font-size:22px;font-weight:800;color:#5df2d6}.vq .back .w2{font-size:13px;color:#9fb0e6;margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}'
++'.vq .back{transform:rotateY(180deg);background:linear-gradient(160deg,#1f2a6e,#2b3a9a);border:2px solid #4458c9;color:#f1f4ff}.vq .back .d{font-size:18px;line-height:1.4;font-weight:600;color:#f1f4ff}.vq .back.hp{padding-bottom:72px}.vq .back .pic{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1}.vq .back .u{margin-top:16px;font-size:22px;font-weight:800;color:#5df2d6}.vq .back .w2{font-size:13px;color:#c3cffa;margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}'
 +'.vq .row{display:flex;gap:10px}'
 +'.vq button.b{flex:1;border:0;border-radius:16px;padding:15px 10px;font-size:17px;font-weight:800;color:#0b1130;background:linear-gradient(135deg,#ffb86b,#ff7a8a 55%,#ff5fa8);box-shadow:0 6px 0 #a63a63;cursor:pointer;font-family:inherit}'
 +'.vq button.b:active{transform:translateY(3px);box-shadow:0 3px 0 #a63a63}.vq button.b.g{background:linear-gradient(135deg,#7bf0c8,#35d49a);box-shadow:0 6px 0 #1b8a63}.vq button.b.s{background:#26327a;color:#eef2ff;box-shadow:0 6px 0 #161f55}.vq button.b:disabled{opacity:.4;pointer-events:none}'
@@ -25,6 +25,8 @@ function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math
 function mount(host,U,o){
  o=o||{}; var d=DATA[U]; if(!d||!host) return false;
  if(!document.getElementById("vq-css")){var s=document.createElement("style");s.id="vq-css";s.textContent=CSS;document.head.appendChild(s);}
+ var PIC={}
+;
  var PASS=50,NQ=60,st={},VBS={"the":1};
  var DK=o.draftKey||("nnt_vdraft_"+U);
  function dget(){try{var j=JSON.parse(localStorage.getItem(DK)||"null");if(j&&j.U===U&&j.Q&&j.Q.length>=NQ&&j.A&&j.A.length===j.i&&j.i<j.Q.length&&Date.now()-j.at<6048e5)return j;}catch(e){}return null;}
@@ -41,7 +43,7 @@ function mount(host,U,o){
   root(top()+'<h2>Learn the words</h2><p class="sub">Tap the card to turn it. Press <b>Got it</b> when you know it, or <b>Again</b> to see it later. '+st.total+' cards.</p>'
   +'<div class="bar"><i style="width:'+Math.round(100*st.known/st.total)+'%"></i></div>'
   +'<div class="scene"><div class="card'+(st.flip?" f":"")+'" id="vqc"><div class="face front"><span class="t">'+(c.k=="chunk"?"Chunk":c.k=="extra"?"From the passages":"Word")+' · '+Math.min(st.known+1,st.total)+' / '+st.total+'</span><div class="w">'+esc(c.w)+'</div><span class="h">tap to turn ↻</span></div>'
-  +'<div class="face back"><div class="w2">'+esc(c.w)+'</div><div class="d">'+esc(c.d)+'</div><div class="u">'+esc(c.z)+'</div></div></div></div>'
+  +'<div class="face back'+(PIC[c.w.toLowerCase()]?' hp':'')+'"><div class="w2">'+esc(c.w)+'</div><div class="d">'+esc(c.d)+'</div><div class="u">'+esc(c.z)+'</div>'+(PIC[c.w.toLowerCase()]?'<div class="pic" aria-hidden="true">'+PIC[c.w.toLowerCase()]+'</div>':'')+'</div></div></div>'
   +'<div class="row"><button class="b s" id="vqa" type="button">↺ Again</button><button class="b g" id="vqg" type="button">Got it ✓</button></div>');
   document.getElementById("vqc").onclick=function(){st.flip=!st.flip;this.classList.toggle("f",st.flip);};
   document.getElementById("vqa").onclick=function(){var x=st.deck.shift();st.deck.splice(Math.min(st.deck.length,3),0,x);st.flip=false;card();};
