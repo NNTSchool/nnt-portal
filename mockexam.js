@@ -49,7 +49,7 @@ var CSS = ''
 + '.mx .ring{width:150px;height:150px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--c) var(--a),#e6eaf3 0)}.mx .ring>div{width:118px;height:118px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.mx .ring b{font-size:30px}.mx .ring small{color:var(--mut)}'
 + '.mx .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}.mx .sum .cd{text-align:center}.mx .sum .cd b{font-size:22px;margin:0}'
 + '.mx .rv{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}.mx .rv.g{border-left:6px solid var(--ok)}.mx .rv.b{border-left:6px solid var(--bad)}.mx .rv .h{display:flex;gap:10px;padding:9px 12px;align-items:flex-start}.mx .rv .h b.n{min-width:28px}.mx .rv .h span{flex:1}.mx .rv .d{padding:2px 12px 12px 50px;font-size:14px;line-height:1.5}.mx .rv s{color:var(--bad)}.mx .rv strong{color:var(--ok)}'
-+ '.mx .ev{background:#fff8dc;border-radius:8px;padding:8px 12px;margin-top:6px;font-style:italic}.mx .ev button{margin-left:8px;font-style:normal}'
++ '.mx .hlg{background:#3fcf60;color:#04210d;border-radius:3px;box-shadow:0 0 0 1px #2fb350;cursor:pointer;padding:0 1px}.mx .hltip{font-size:12px;color:#5a6685;margin:6px 0 0}.mx .ev{background:#fff8dc;border-radius:8px;padding:8px 12px;margin-top:6px;font-style:italic}.mx .ev button{margin-left:8px;font-style:normal}'
 + '.mx .rvp{position:sticky;top:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mx .rvp audio{flex:1;min-width:240px}'
 + '.mx .modal{position:fixed;inset:0;background:rgba(10,20,50,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}.mx .modal>div{background:#fff;border-radius:14px;padding:22px 24px;max-width:460px}'
 + '.mx table.tb{border-collapse:collapse;width:100%;margin:8px 0}.mx table.tb th,.mx table.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.7}.mx table.tb th{background:var(--soft)}'
@@ -66,7 +66,7 @@ var CSS = ''
 + '.mx .hide{display:none!important}';
 
 function MockExam(cfg){
-  var R = cfg.root, ie = cfg.track === "ie", rd = cfg.kind === "read", WORD = rd ? "reading" : "listening", S = {stage: "intro", part: 0, ans: {}, notes: {}, rec: 0, done: false, endedAt: 0, result: null};
+  var R = cfg.root, ie = cfg.track === "ie", one = ie || !!cfg.single, rd = cfg.kind === "read", WORD = rd ? "reading" : "listening", S = {stage: "intro", part: 0, ans: {}, notes: {}, rec: 0, done: false, endedAt: 0, result: null};
   var K = cfg.key, N = []; Object.keys(K).forEach(function(k){ N.push(+k); }); N.sort(function(a, b){ return a - b; });
   var GR = cfg.groups || [], grOf = {}; GR.forEach(function(g2, i){ g2.forEach(function(n){ grOf[n] = i; }); });
   var A = null, timers = [], labels = {}, INTERVAL = cfg.interval == null ? 10 : cfg.interval, urls = {};
@@ -75,6 +75,25 @@ function MockExam(cfg){
   function clearT(){ timers.forEach(function(t){ clearInterval(t); clearTimeout(t); }); timers = []; }
   function stopAudio(){ if (A){ try { A.pause(); } catch (e) {} A.onended = null; A.ontimeupdate = null; A = null; } }
   function recUrl(i){ if (urls[i]) return Promise.resolve(urls[i]); return Promise.resolve(cfg.recordings[i].load()).then(function(u){ urls[i] = u; return u; }); }
+  /* green highlighter: select text to highlight it, click a highlight to remove it (the text pane keeps its highlights while you move between parts) */
+  var HL = {}, hlOn = false;
+  function hlKeep(){ var o = R.querySelector("#rdl"); if (o && o.getAttribute("data-p") != null) HL["l" + o.getAttribute("data-p")] = o.innerHTML; }
+  function hlBack(single){ var o = R.querySelector("#rdl"); if (o){ o.setAttribute("data-p", S.part); if (HL["l" + S.part] != null && !single) o.innerHTML = HL["l" + S.part]; } }
+  function hlWire(){
+    if (hlOn) return; hlOn = true;
+    R.addEventListener("mouseup", function(){
+      var sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+      var rg = sel.getRangeAt(0), a = rg.commonAncestorContainer, host = a.nodeType === 1 ? a : a.parentNode;
+      if (!host || !host.closest || !R.contains(host) || host.closest("input,textarea,button,select,.top,.rdtop,.rdbot,.modal,.nts")) return;
+      var tn = [], w = document.createTreeWalker(a.nodeType === 3 ? a.parentNode : a, NodeFilter.SHOW_TEXT, null);
+      while (w.nextNode()){ var n = w.currentNode; if (rg.intersectsNode(n) && n.nodeValue.trim() && !(n.parentNode.closest && n.parentNode.closest("input,textarea,button,select,.hlg"))) tn.push(n); }
+      if (a.nodeType === 3 && !tn.length && !(a.parentNode.closest && a.parentNode.closest(".hlg"))) tn.push(a);
+      tn.forEach(function(n){ var s0 = n === rg.startContainer ? rg.startOffset : 0, e0 = n === rg.endContainer ? rg.endOffset : n.nodeValue.length; if (e0 <= s0) return;
+        var rr = document.createRange(); rr.setStart(n, s0); rr.setEnd(n, e0); if (!rr.toString().trim()) return; var sp = document.createElement("span"); sp.className = "hlg"; try { rr.surroundContents(sp); } catch (x) {} });
+      sel.removeAllRanges();
+    });
+    R.addEventListener("click", function(e){ var t = e.target; if (t && t.classList && t.classList.contains("hlg")){ var p = t.parentNode; while (t.firstChild) p.insertBefore(t.firstChild, t); p.removeChild(t); p.normalize(); } });
+  }
   function topbar(st){ return '<div class="top"><span class="tag">' + (ie ? "IELTS" : "MULTI-LEVEL") + '</span><b>' + esc(cfg.title) + '</b><span class="sp"></span><span class="st" id="mxst">' + esc(st || "") + '</span>' + (cfg.onBack && S.stage === "intro" ? '<button class="pill" id="mxback" style="margin-left:12px;padding:5px 12px">← Back</button>' : '') + '</div>'; }
   function setHTML(h){ R.innerHTML = '<div class="mx"><style>' + CSS + '</style>' + h + '</div>'; }
 
@@ -183,9 +202,16 @@ function MockExam(cfg){
     S.stage = "intro"; clearT(); stopAudio();
     if (rd) return introRD();
     var many = cfg.recordings.length > 1;
-    setHTML(topbar("Unit " + cfg.unit + " · listening") + '<div class="wrap"><h1>' + esc(cfg.heading) + '</h1><p class="mut">' + esc(cfg.sub) + '</p>'
+    if (cfg.notesStage === false) {
+      setHTML(topbar((cfg.stLabel || "Unit " + cfg.unit) + " · listening") + '<div class="wrap"><h1>' + esc(cfg.heading) + '</h1><p class="mut">' + esc(cfg.sub) + '</p>'
+        + '<div class="cards"><div class="cd"><span class="rn">1</span><b>The exam</b><small>A real computer-based test. Six parts, one page each: you can move between the pages while the recording plays. The recording plays <em style="font-style:normal;font-weight:700">once, from start to end</em>, and cannot be paused, rewound or skipped. Do it in one go.</small></div>'
+        + '<div class="cd"><span class="rn">2</span><b>Five minutes</b><small>When the recording ends you get <em style="font-style:normal;font-weight:700">5 minutes</em> to check and finish your answers. Then the exam closes.</small></div>'
+        + '<div class="cd"><span class="rn">3</span><b>Your result</b><small>First your mark, with one optional retake. Then every question with the right answer.</small></div></div>'
+        + '<button class="go" id="go1">Start the exam →</button></div>');
+    } else
+    setHTML(topbar((cfg.stLabel || "Unit " + cfg.unit) + " · listening") + '<div class="wrap"><h1>' + esc(cfg.heading) + '</h1><p class="mut">' + esc(cfg.sub) + '</p>'
       + '<div class="cards"><div class="cd"><span class="rn">1</span><b>Take notes</b><small>Sound only. Listen to ' + (many ? 'each recording' : 'the whole recording') + ' and write down names, numbers, dates, choices and reasons. The questions are hidden. You cannot rewind or skip.</small></div>'
-      + '<div class="cd"><span class="rn">2</span><b>The exam</b><small>A real computer-based test. ' + (ie ? 'Four sections, one page each: you can move between the pages while the recording plays. The recording plays <b>once</b> and cannot be paused, rewound or skipped. You will not see where the audio is.' : 'Six parts, one page each. Each recording plays <b>once</b> (it already contains both readings) and cannot be paused, rewound or skipped. A <b>10-second interval</b> comes before every next recording.') + ' Your notes are hidden.</small></div>'
+      + '<div class="cd"><span class="rn">2</span><b>The exam</b><small>A real computer-based test. ' + (one ? (ie ? 'Four sections' : 'Six parts') + ', one page each: you can move between the pages while the recording plays. The recording plays <b>once</b> and cannot be paused, rewound or skipped. You will not see where the audio is.' : 'Six parts, one page each. Each recording plays <b>once</b> (it already contains both readings) and cannot be paused, rewound or skipped. A <b>10-second interval</b> comes before every next recording.') + ' Your notes are hidden.</small></div>'
       + '<div class="cd"><span class="rn">3</span><b>Analysis</b><small>Your mark, then every question with the exact words from the recording behind it.</small></div></div>'
       + '<button class="go" id="go1">Start stage 1 →</button></div>');
     $("go1").onclick = function(){ if (cfg.notesStage === false) exam(); else notes(0); };
@@ -211,16 +237,16 @@ function MockExam(cfg){
   function gateHtml(txt){ return '<div class="gate" id="gate"><div><div class="big">🎧</div><h2>' + txt[0] + '</h2><p>' + txt[1] + '</p><button class="go" id="gstart">▶ Start</button></div></div>'; }
 
   function exam(){
-    S.stage = "exam"; clearT(); stopAudio(); save();
+    S.stage = "exam"; clearT(); stopAudio(); save(); hlWire();
     if (rd) return examRD();
-    if (ie) examIE(); else examML(0);
+    if (one) examIE(); else examML(0);
   }
   function navHtml(p){
     var h = '<div class="nav">';
-    cfg.parts.forEach(function(pp, i){ if (!ie && !rd && i !== p) return; h += '<span class="pn">' + esc(pp.id) + '</span>'; pp.qs.forEach(function(n){ h += '<button data-q="' + n + '" data-p="' + i + '"' + (isAns(n) ? ' class="d"' : '') + '>' + n + '</button>'; }); });
+    cfg.parts.forEach(function(pp, i){ if (!one && !rd && i !== p) return; h += '<span class="pn">' + esc(pp.id) + '</span>'; pp.qs.forEach(function(n){ h += '<button data-q="' + n + '" data-p="' + i + '"' + (isAns(n) ? ' class="d"' : '') + '>' + n + '</button>'; }); });
     return h + '</div>';
   }
-  function goQ(n, pi){ if ((ie || rd) && pi !== S.part){ S.part = pi; if (rd) S.redraw(); else drawPageIE(); } var el = R.querySelector('[data-n="' + n + '"],[data-g]'); var t = R.querySelector('input.bl[data-n="' + n + '"],select[data-n="' + n + '"],input[type=radio][data-n="' + n + '"]'); if (t){ t.scrollIntoView({block: "center", behavior: "smooth"}); try { t.focus(); } catch (e) {} } }
+  function goQ(n, pi){ if ((one || rd) && pi !== S.part){ S.part = pi; if (rd) S.redraw(); else drawPageIE(); } var el = R.querySelector('[data-n="' + n + '"],[data-g]'); var t = R.querySelector('input.bl[data-n="' + n + '"],select[data-n="' + n + '"],input[type=radio][data-n="' + n + '"]'); if (t){ t.scrollIntoView({block: "center", behavior: "smooth"}); try { t.focus(); } catch (e) {} } }
   function wireNav(){ [].forEach.call(R.querySelectorAll(".nav button[data-q]"), function(b){ b.onclick = function(){ goQ(+b.getAttribute("data-q"), +b.getAttribute("data-p")); }; }); followNav(); }
   /* the number strip at the bottom moves with the part the student is on */
   function followNav(){ if (!rd) return; var nv = R.querySelector(".rdbot .nav"); if (!nv) return; var first = nv.querySelector('button[data-p="' + S.part + '"]'); if (!first) return; var pn = first.previousElementSibling; var tgt = (pn && pn.className === "pn") ? pn : first; nv.scrollLeft = Math.max(0, tgt.offsetLeft - nv.offsetLeft - 6); }
@@ -230,7 +256,7 @@ function MockExam(cfg){
     S.part = S.part || 0; var started = false;
     setHTML(topbar("Audio not started") + '<div class="wrap" id="pg"></div>' + gateHtml(["Stage 2 · the exam", "You will hear the recording <b>once</b>. There is no pause, no rewind and no position bar, exactly like the real test. Move between the section pages whenever you like while it plays.<br><br><b>Press Start when you are ready.</b>"]));
     drawPageIE();
-    $("gstart").onclick = function(){ $("gate").classList.add("hide"); recUrl(0).then(function(u){ A = new Audio(u); started = true; setSt("Audio playing"); A.onended = function(){ setSt("Audio finished: check your answers"); endCheck(120); };
+    $("gstart").onclick = function(){ $("gate").classList.add("hide"); recUrl(0).then(function(u){ A = new Audio(u); started = true; setSt("Audio playing"); A.onended = function(){ setSt("Audio finished: check your answers"); endCheck(cfg.endCheck || 120); };
       A.onerror = function(){ setSt("Audio problem: press F5 and continue"); }; var p = A.play(); if (p && p.catch) p.catch(function(){ $("gate").classList.remove("hide"); }); }); };
   }
   function setSt(t){ var e = $("mxst"); if (e) e.textContent = t; }
@@ -275,7 +301,7 @@ function MockExam(cfg){
   /* ---------- reading: intro and exam ---------- */
   function introRD(){
     var n = N.length, mins = cfg.mins || 60;
-    setHTML(topbar("Unit " + cfg.unit + " · reading") + '<div class="wrap"><h1>' + esc(cfg.heading) + '</h1><p class="mut">' + esc(cfg.sub) + '</p>'
+    setHTML(topbar((cfg.stLabel || "Unit " + cfg.unit) + " · reading") + '<div class="wrap"><h1>' + esc(cfg.heading) + '</h1><p class="mut">' + esc(cfg.sub) + '</p>'
       + '<div class="cards"><div class="cd"><span class="rn">1</span><b>The exam</b><small>' + n + ' questions in ' + cfg.parts.length + ' ' + (ie ? 'passages' : 'parts') + '. You have <b>' + mins + ' minutes</b>. Move between the pages whenever you like. The clock turns red in the last five minutes and the exam closes by itself at zero.</small></div>'
       + '<div class="cd"><span class="rn">2</span><b>Your tools</b><small>Drag the bar in the middle to give the text or the questions more room. The menu changes the text size and the colours. The notes box is yours.</small></div>'
       + '<div class="cd"><span class="rn">3</span><b>Your result</b><small>First only your mark, with one optional retake. Then every question with the words in the text behind it.</small></div></div>'
@@ -290,14 +316,16 @@ function MockExam(cfg){
     S.endAt = S.resumeEnd || (Date.now() + left * 1000); S.resumeEnd = 0; save();
     function draw(){
       var p = cfg.parts[S.part], single = !!p.single;
+      hlKeep();
       setHTML('<div class="rdhost"></div>');
       var root = R.querySelector(".mx"); root.classList.add("rd"); if (hc) root.classList.add("hc" + hc); root.style.setProperty("--fs", fs + "px");
       var tabs = cfg.parts.map(function(pp, i){ return '<button class="tab' + (i === S.part ? " on" : "") + '" data-p="' + i + '" style="border-radius:8px;padding:6px 12px">' + esc(pp.id) + '<small></small></button>'; }).join("");
-      root.innerHTML = '<style>' + CSS + '</style>' + topbar("Unit " + cfg.unit + " · reading")
+      root.innerHTML = '<style>' + CSS + '</style>' + topbar((cfg.stLabel || "Unit " + cfg.unit) + " · reading")
         + '<div class="rdtop">' + tabs + '<span style="flex:1"></span><span class="tmr" id="rdt">' + mmss(Math.max(0, Math.round((S.endAt - Date.now()) / 1000))) + '</span><button class="tb2" id="rdm">☰ Menu</button></div>'
         + '<div class="rdmain ' + (single ? "rdsingle " : "") + (pane === "l" ? "sl" : "sr") + '" id="rdmain"><div class="rdsw"><button class="pill' + (pane === "l" ? " on" : "") + '" id="swl">📖 Text</button><button class="pill' + (pane === "r" ? " on" : "") + '" id="swr">✍ Questions</button></div>'
         + '<div class="rdl" id="rdl">' + (single ? "" : passHtml(p)) + '</div><div class="rdres" id="rdres"></div><div class="rdr" id="rdr">' + partHtml(p) + (single ? '<div class="paper rdp1" style="border-radius:10px;margin-top:10px">' + passHtml(p) + '</div>' : '') + '<div id="rdn" class="hide"><div class="ttl">Notes</div><textarea class="nts" id="nts" placeholder="Your notes. Nobody else sees them."></textarea></div></div></div>'
         + '<div class="rdbot">' + navHtml(S.part) + '<button class="go" id="fin">Submit my answers</button></div>';
+      hlWire(); hlBack(single);
       wire(R); wireNav(); refreshNav();
       [].forEach.call(R.querySelectorAll(".tab[data-p]"), function(b){ b.onclick = function(){ S.part = +b.getAttribute("data-p"); save(); draw(); }; });
       $("fin").onclick = confirmFinish;
@@ -360,12 +388,12 @@ function MockExam(cfg){
       return res.rows.filter(function(r){ return filt === "all" || !r.ok; }).map(function(r){
         return '<div class="rv ' + (r.ok ? "g" : "b") + '"><div class="h"><b class="n">' + r.n + '</b><span>' + esc(r.text) + '</span><i>' + (r.ok ? "✔" : "✖") + '</i></div><div class="d">'
           + (r.ok ? 'Your answer: <strong>' + esc(r.said) + '</strong>' : 'You wrote: <s>' + esc(r.said || "(empty)") + '</s> &nbsp; Correct: <strong>' + esc(r.right) + '</strong>')
-          + (r.ev ? '<div class="ev">' + (rd ? "📖" : "🎧") + ' “' + esc(r.ev) + '”' + (r.t != null && ie ? ' <button class="pill" data-seek="' + r.t + '">▶ ' + mmss(r.t) + '</button>' : '') + '</div>' : '') + '</div></div>'; }).join("");
+          + (r.ev ? '<div class="ev">' + (rd ? "📖" : "🎧") + ' “' + esc(r.ev) + '”' + (r.t != null && one ? ' <button class="pill" data-seek="' + r.t + '">▶ ' + mmss(r.t) + '</button>' : '') + '</div>' : '') + '</div></div>'; }).join("");
     }
     setHTML(topbar("Explanations") + '<div class="wrap"><h1 style="text-align:center">Explanations</h1>'
       + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
       + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie && res.total === 40 ? '<div class="cd"><b>' + (rd ? rband(res.score) : band(res.score)) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
-      + (ie && !rd ? '<div class="rvp"><b>🎧 Review audio</b><audio id="ra" controls preload="none"></audio><span class="mut">Free to play, pause and jump. Press a time to hear the sentence.</span></div>' : '')
+      + (one && !rd ? '<div class="rvp"><b>🎧 Review audio</b><audio id="ra" controls preload="none"></audio><span class="mut">Free to play, pause and jump. Press a time to hear the sentence.</span></div>' : '')
       + (cfg.onExit ? '<div style="text-align:center;margin:14px 0 4px"><button class="go" id="mxexit">Finish ' + WORD + ' ✔</button></div>' : '') + '<div style="margin:12px 0"><button class="pill on" id="fa">All questions</button> <button class="pill" id="fm">Mistakes only (' + (res.total - res.score) + ')</button></div><div id="rl">' + list() + '</div></div>');
     function bind(){ [].forEach.call(R.querySelectorAll("[data-seek]"), function(b){ b.onclick = function(){ var a = $("ra"); recUrl(0).then(function(u){ if (!a.src) a.src = u; var go = function(){ a.currentTime = +b.getAttribute("data-seek") - 3; a.play(); }; if (a.readyState > 0) go(); else { a.onloadedmetadata = go; a.load(); } }); }; }); }
     bind();

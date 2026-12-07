@@ -193,6 +193,14 @@
   + '#cnv .rnav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;align-items:center;margin:0 0 8px;padding-bottom:3px}#cnv .rnav button{flex:0 0 30px}#cnv .rbar:has(.rnav){flex-wrap:wrap}#cnv .rbar .rnav{flex:1 1 100%}#cnv .rnav button{width:30px;height:30px;border:2px solid #9fb2dc;background:#fff;border-radius:8px;cursor:pointer;font-weight:800;font-size:12px;color:#2d3f73;padding:0}#cnv .rnav button.d{background:#10204a;border-color:#10204a;color:#fff}#cnv .rnav small{margin-right:6px}'
   + '@media(max-width:980px){#cnv .rres{display:none}#cnv .rsp.hasres:not(.rfull){grid-template-columns:1fr;gap:16px}}';
 
+  CSS += '#cnv .hmg2{display:inline-flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:13px 26px;font-family:inherit;font-weight:800;font-size:17px;letter-spacing:.06em;color:#3a1200;cursor:pointer;background:linear-gradient(110deg,#ffd166,#ff9a3c 55%,#ff5e62);box-shadow:0 10px 30px rgba(255,140,60,.45)}#cnv .hmg2 b{font-size:20px;transition:transform .2s}#cnv .hmg2:hover b{transform:translateX(6px)}#cnv .hmg2:hover{filter:brightness(1.06)}'
+  + '#cnv .mlpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:14px 0}#cnv .mlpc{background:#fff;border:2px solid #d3dcf0;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(40,60,120,.1)}#cnv .mlpc h3{margin:0 0 10px;color:#10204a;font-size:22px}'
+  + '#cnv .mlpr{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:11px 12px;border-radius:12px;border:2px solid #b9c9e6;background:#f5f8ff;color:#10204a;font:700 16px system-ui;cursor:pointer;text-align:left}#cnv .mlpr i{font-style:normal;flex:1}#cnv .mlpr.off{opacity:.55;cursor:not-allowed;background:#eef1f7}#cnv .mlpr b{font-size:14px}#cnv .mlpd{color:#12805c}#cnv .mlpo{color:#d9531e}#cnv .mlpl{color:#6c7893;font-weight:600}'
+  + '#cnv .wml{background:#fff;border:1.5px solid #c9d6ee;border-radius:12px;padding:6px 14px;margin:8px 0;font:15.5px/1.5 Georgia,serif;color:#1b2a52}#cnv .wtk{background:#f3f7fd;border:1.5px dashed #9db4d6;border-radius:12px;padding:8px 14px;margin:10px 0}#cnv .wtk b{color:#2b4f86;letter-spacing:.06em;text-transform:uppercase;font-size:13px}#cnv .wtk p,#cnv .wpc{margin:4px 0;font:16px/1.5 system-ui;color:#10204a}'
+  + '#cnv .mlwc{background:none!important;border:0!important;padding:2px 0!important;box-shadow:none!important;font-weight:700;font-size:13.5px;color:#8a5a00;margin:4px 0 0}#cnv .mlwc.ok{color:#12805c}'
+  + '#cnv .mlfb{max-width:880px;margin:0 auto}#cnv .mlcen{text-align:center;color:#10204a;font-size:17px;margin:6px 0 14px}#cnv .mlcrs{background:#fff;border:2px solid #d3dcf0;border-radius:16px;padding:12px 14px;margin:0 0 14px}#cnv .mlcr{display:flex;align-items:center;gap:10px;margin:7px 0;font-weight:700;color:#10204a}#cnv .mlcr span{flex:0 0 190px}#cnv .mlcr i{flex:1;height:12px;border-radius:8px;background:#e4eaf6;overflow:hidden}#cnv .mlcr u{display:block;height:100%;background:linear-gradient(90deg,#5b8def,#12b886);text-decoration:none}#cnv .mlcr b{flex:0 0 70px;text-align:right}'
+  + '#cnv .mlcc{background:#fff;border:2px solid #d3dcf0;border-radius:16px;padding:10px 16px;margin:0 0 12px}#cnv .mlcc h4{margin:2px 0 6px;color:#2b4f86;font-size:15px;letter-spacing:.05em;text-transform:uppercase}#cnv .mlcc ul{margin:0;padding-left:20px}#cnv .mlcc li{margin:5px 0;line-height:1.5;color:#10204a}#cnv .mlcc.good{border-color:#9fd8b8;background:#f2fbf6}#cnv .mlcc.nx{border-color:#f2c36b;background:#fff9e8}#cnv .mlcc p{margin:4px 0;color:#10204a;line-height:1.5}'
+  + '#cnv .mlfx{border-top:1px solid #e4eaf6;padding:8px 0}#cnv .mlfx small{color:#6c7893;font-weight:800}#cnv .mlfx p{margin:3px 0 0;color:#46566e;font-size:14.5px}';
   /* green highlighter: select text inside any .hlz area to highlight it, click a highlight to remove it */
   CSS += '#cnv .hlr{background:#e5484d;color:#fff;border-radius:3px;box-shadow:0 0 0 1px #c23338;cursor:pointer;padding:0 1px}#cnv .hlr:hover{background:#f06a6e}#cnv #rdq ::selection{background:#f4a3a6}#cnv .hlg{background:#3fcf60;color:#04210d;border-radius:3px;box-shadow:0 0 0 1px #2fb350;cursor:pointer;padding:0 1px}#cnv .hlg:hover{background:#68dd83}#cnv .hlz ::selection,#cnv .hlz::selection{background:#9be9ae}#cnv .hltip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#e5f9ea;border:2px solid #3fcf60;color:#0b5a22;font-weight:700;font-size:13px}#cnv .hltip i{font-style:normal;background:#3fcf60;color:#04210d;border-radius:5px;padding:0 6px;font-weight:800}';
 
@@ -283,9 +291,9 @@
     page('<div class="hm">' + sp + '<button class="pill hmb" id="cb">⇄ Switch</button><button class="pill hmo" id="clo">Log out</button>'
       + '<div class="hmL"><span class="hmt">NNT SCHOOL · CLASSROOM</span><h1 class="hmh">Ready to <em>level up</em>, ' + esc(nm) + '?</h1><p class="hmp">' + esc(ln) + '</p>'
       + '<div class="hmc"><span>🎧<b>Listening</b></span><span>📖<b>Reading</b></span><span>✍️<b>Writing</b></span></div>'
-      + '<button class="hmg" id="cstart"><span>START DRILLING</span><b>→</b></button></div>'
+      + '<button class="hmg" id="cstart"><span>START DRILLING</span><b>→</b></button><div style="margin-top:16px"><button class="hmg2" id="cmlp"><span>🎓 MULTILEVEL PRACTICE</span><b>→</b></button></div></div>'
       + '<div class="hmR"><div class="orb"><div class="rg"></div><div class="rg r2"></div><div class="core"><small>YOUR UNIT</small><b id="hmu">…</b></div><i class="o1"></i><i class="o2"></i><i class="o3"></i></div></div></div>');
-    el("cb").onclick = close; el("clo").onclick = function(){ close(); var o = document.getElementById("out"); if (o) o.click(); }; el("cstart").onclick = path;
+    el("cb").onclick = close; el("clo").onclick = function(){ close(); var o = document.getElementById("out"); if (o) o.click(); }; el("cstart").onclick = path; el("cmlp").onclick = mlpMenu;
     R("nv_nav", {tok: O.tok}).then(function(n){ if (!n || !n.ok) return; var open = (n.open || []).map(Number).filter(function(u){ return u <= 10; }), ck = (n.ckeys || []).map(Number), c = null;
       for (var i = 0; i < open.length; i++) if (ck.indexOf(open[i]) < 0){ c = open[i]; break; } if (c === null && open.length) c = open[open.length - 1]; if (el("hmu") && c !== null) el("hmu").textContent = c; }).catch(function(){});
   }
@@ -836,6 +844,181 @@
       else if (sv && sv.res && sv.res.rows) X.showResult(sv.res, sv.retook);
       else X.start();
     }).catch(function(){ page(top() + '<div class="card warn"><h2>This mock is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = hub; });
+  }
+  /* ---------- Multilevel practice: 5 authentic Multi-level mock tests, all open from the start.
+     Each test runs in order: listening (one recording, played once) -> reading (65 min) -> writing (60 min).
+     Everything is kept on this phone under its own key; the unit saving code is not touched. ---------- */
+  var MLW = null;
+  function mlpKey(){ return "nnt_mlp_" + ((O && O.name) || ""); }
+  function mlpLoad(){ try { var d = JSON.parse(localStorage.getItem(mlpKey()) || "{}"); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } }
+  function mlpSave(d){ try { localStorage.setItem(mlpKey(), JSON.stringify(d)); } catch (e) {} }
+  function mlpT(d, n){ d.t = d.t || {}; return (d.t[n] = d.t[n] || {}); }
+  function mlpW(x){ return String(x || "").trim() ? String(x).trim().split(/\s+/).length : 0; }
+  function mlpBest(t){ var b = 0; ((t.wr && t.wr.att) || []).forEach(function(a){ if (a.ai && a.ai.scores && a.ai.scores.total > b) b = a.ai.scores.total; }); return b; }
+  function mlpLevel(s){ return s >= 65 ? "C1" : s >= 51 ? "B2" : s >= 36 ? "B1" : "A1–A2"; }
+  function mlpMenu(){
+    S.cur = null; var d = mlpLoad(), cards = "";
+    for (var n = 1; n <= 5; n++){
+      var t = (d.t && d.t[n]) || {}, lisOk = !!(t.lis && t.lis.res && t.lis.res.rows), rdOk = !!(t.rd && t.rd.res && t.rd.res.rows), wrOk = !!(t.wr && t.wr.att && t.wr.att.some(function(a){ return a.ai; }));
+      function row(key, ico, name, ok, open, sc, lock){
+        var st = ok ? '<b class="mlpd">✔ ' + sc + '</b>' : open ? '<b class="mlpo">' + ((t[key] && (t[key].draft || t[key].started || t[key].stage)) ? "Continue" : "Start") + ' →</b>' : '<b class="mlpl">🔒 ' + lock + '</b>';
+        return '<button class="mlpr' + (open || ok ? "" : " off") + '" data-t="' + n + '" data-s="' + key + '"' + (open || ok ? "" : " disabled") + '><span>' + ico + '</span><i>' + name + '</i>' + st + '</button>';
+      }
+      var rdTot = rdOk ? t.rd.res.total : 35, lsTot = lisOk ? t.lis.res.total : 35;
+      cards += '<div class="mlpc"><h3>Test ' + n + '</h3>'
+        + row("lis", "🎧", "Listening", lisOk, true, lisOk ? t.lis.res.score + " / " + lsTot : "", "")
+        + row("rd", "📖", "Reading", rdOk, lisOk, rdOk ? t.rd.res.score + " / " + rdTot : "", "Finish Listening first")
+        + row("wr", "✍️", "Writing", wrOk, rdOk, wrOk ? mlpBest(t) + " / 75" : "", "Finish Reading first") + '</div>';
+    }
+    page(top("← Home") + '<div class="hero"><h2>Multilevel practice</h2><p class="sub">5 authentic Multi-level mock tests · all open · do each test in order: Listening, then Reading, then Writing</p></div><div class="mlpg">' + cards + '</div>');
+    el("cb").onclick = home;
+    [].forEach.call(document.querySelectorAll(".mlpr:not([disabled])"), function(b){ b.onclick = function(){ var n = +b.getAttribute("data-t"), s = b.getAttribute("data-s"); if (s === "lis") mlpLis(n); else if (s === "rd") mlpRd(n); else mlpWr(n); }; });
+  }
+  function mlpAudio(n){
+    S.au = S.au || {}; var k = "mp" + n + "_a"; if (S.au[k]) return Promise.resolve(S.au[k]);
+    return getFile(k, "mp" + n + ".mp3").then(function(b){ return (S.au[k] = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"}))); });
+  }
+  function mlpJson(fid, plain){ return getFile(fid, plain).then(function(b){ return JSON.parse(new TextDecoder().decode(b)); }); }
+  function mlpBox(){ var box = document.createElement("div"); box.id = "mxroot"; box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;overflow:auto;background:#fff;-webkit-overflow-scrolling:touch"; document.body.appendChild(box); return box; }
+  function mlpFail(){ page(top("← Tests") + '<div class="card warn"><h2>This test is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = mlpMenu; }
+  function mlpLis(n){
+    page(top("← Tests") + '<div class="hero"><h2>Loading the listening test…</h2></div>'); el("cb").onclick = mlpMenu;
+    mlpJson("mp" + n + "_l", "mp" + n + "l.json").then(function(D){
+      var t0 = (mlpT(mlpLoad(), n).lis) || {};
+      page(top() + '<div class="hero"><h2>Loading the listening test…</h2></div>');
+      var box = mlpBox();
+      var X = MockExam({root: box, track: "ml", single: true, notesStage: false, endCheck: 300, stLabel: "Multilevel practice · Test " + n, unit: n, title: "Test " + n, heading: "Multilevel practice · Test " + n + " · Listening", sub: "Six parts · 35 questions · one recording · played once", interval: 10, key: D.key, groups: [], parts: D.parts,
+        recordings: [{load: function(){ return mlpAudio(n); }}], retake: true, onBack: function(){ mlpMenu(); },
+        onDone: function(res, st){ var d = mlpLoad(), t = mlpT(d, n); t.lis = {res: res, retook: !!(st && st.retook), at: Date.now()}; mlpSave(d); },
+        onRetake: function(){ var d = mlpLoad(), t = mlpT(d, n); if (t.lis){ t.lis.retook = true; mlpSave(d); } },
+        onExit: function(){ mlpMenu(); }});
+      S.mx = X;
+      if (t0.res && t0.res.rows) X.showResult(t0.res, t0.retook); else X.start();
+    }).catch(mlpFail);
+  }
+  function mlpRd(n){
+    page(top("← Tests") + '<div class="hero"><h2>Loading the reading test…</h2></div>'); el("cb").onclick = mlpMenu;
+    mlpJson("mp" + n + "_r", "mp" + n + "r.json").then(function(D){
+      var sv = (mlpT(mlpLoad(), n).rd) || {};
+      page(top() + '<div class="hero"><h2>Loading the reading test…</h2></div>');
+      var box = mlpBox();
+      function put(f){ var d = mlpLoad(), t = mlpT(d, n); t.rd = t.rd || {}; f(t.rd); mlpSave(d); }
+      var X = MockExam({root: box, kind: "read", track: "ml", unit: n, stLabel: "Multilevel practice · Test " + n, title: "Test " + n, heading: "Multilevel practice · Test " + n + " · Reading", sub: "Five parts · 35 questions · 65 minutes", mins: 65, key: D.key, groups: [], parts: D.parts, retake: true, onBack: function(){ mlpMenu(); },
+        onSave: function(st){ if (!st || st.stage !== "exam") return; put(function(r){ r.draft = {ans: st.ans || {}, endAt: st.endAt || 0, part: st.part || 0}; r.started = true; }); },
+        onDone: function(res, st){ put(function(r){ r.res = res; r.retook = !!(st && st.retook); r.draft = null; }); },
+        onRetake: function(){ put(function(r){ r.retook = true; r.draft = null; }); },
+        onExit: function(){ mlpMenu(); }});
+      S.mx = X;
+      var dr = sv.draft;
+      if (dr && dr.endAt && dr.endAt > Date.now() - 6 * 3600 * 1000 && !(sv.res && sv.res.rows && !dr.ans)) X.resumeExam(sv.res || null, !!sv.retook, dr);
+      else if (sv.res && sv.res.rows) X.showResult(sv.res, sv.retook);
+      else X.start();
+    }).catch(mlpFail);
+  }
+  /* ----- writing: Part 1 (Task 1.1 + 1.2), then Part 2, 60 minutes in all, then marks, feedback and ONE optional rewrite ----- */
+  var MLWL = {a11: [30, 70, "about 50 words"], a12: [100, 170, "120–150 words"], a2: [160, 230, "180–200 words"]};
+  function mlpJoin(a){ return "TASK 1.1:\n" + (a.a11 || "") + "\n\nTASK 1.2:\n" + (a.a12 || "") + "\n\nPART 2:\n" + (a.a2 || ""); }
+  function mlpWState(n, f){ var d = mlpLoad(), t = mlpT(d, n); t.wr = t.wr || {}; if (f) f(t.wr); mlpSave(d); return t.wr; }
+  function mlpWr(n){
+    page(top("← Tests") + '<div class="hero"><h2>Loading the writing test…</h2></div>'); el("cb").onclick = mlpMenu;
+    (MLW ? Promise.resolve(MLW) : mlpJson("mp_w", "mpw.json").then(function(j){ return (MLW = j); })).then(function(J){
+      var W = J.tests[n - 1], w = mlpWState(n);
+      if (!W) return mlpFail();
+      if (w.att && w.att.some(function(a){ return a.ai; })) return mlpFb(n, W);
+      if (w.stage === "mark" && w.a) return mlpMark(n, W, w.a, null);
+      if (w.stage === "p1" || w.stage === "p2") return mlpEdit(n, W);
+      mlpWIntro(n, W);
+    }).catch(mlpFail);
+  }
+  function mlpWIntro(n, W){
+    page(top("← Tests") + '<div class="hero"><h2>✍️ Writing · Test ' + n + '</h2><p class="sub">60 minutes · Part 1 (two tasks) then Part 2</p></div>'
+      + '<div class="gr g2 fr l4how"><div class="rc g"><span class="rn">1</span><div><b>Part 1</b><small>Task 1.1 is a short message to a friend (about 50 words). Task 1.2 is a letter to the organiser (120–150 words). Write both on the same page.</small></div></div>'
+      + '<div class="rc g"><span class="rn">2</span><div><b>Next part</b><small>When you press <b>Next part</b>, Part 1 closes and you cannot go back. Part 2 is a blog post, article or forum post (180–200 words).</small></div></div>'
+      + '<div class="rc g"><span class="rn">3</span><div><b>Mark and feedback</b><small>You have <b>60 minutes</b> for everything. After Part 2 you get your mark out of 75, a clear plan to improve, and you may rewrite once.</small></div></div></div>'
+      + '<div class="rbar" style="margin-top:14px"><button class="go" id="wgo">Start writing →</button></div>');
+    el("cb").onclick = mlpMenu;
+    el("wgo").onclick = function(){ mlpWState(n, function(w){ w.stage = "p1"; w.endAt = Date.now() + 3600 * 1000; w.a = {a11: "", a12: "", a2: ""}; w.att = w.att || []; }); mlpEdit(n, W); };
+  }
+  function mlpCnt(id, k, v){ var c = mlpW(v), L = MLWL[k]; var e = el(id); if (!e) return; e.textContent = c + " word" + (c === 1 ? "" : "s") + " · " + L[2]; e.className = "mlwc" + (c >= L[0] && c <= L[1] ? " ok" : ""); }
+  function mlpEdit(n, W, rewrite){
+    var w = mlpWState(n), st = rewrite ? "rw" : w.stage, a = rewrite ? rewrite : w.a;
+    var left = rewrite ? W.h1 + W.h2 : st === "p1" ? W.h1 : W.h2;
+    var right = st === "p2" ? '<div class="wrh">Part 2 · ' + MLWL.a2[2] + '</div><textarea id="wt3" class="wrta mlta" style="height:380px" spellcheck="false" autocomplete="off" placeholder="Write Part 2 here…"></textarea><div class="mlwc" id="wc3"></div>'
+      : '<div class="wrh">' + (rewrite ? "Your rewrite · " : "") + 'Task 1.1 · ' + MLWL.a11[2] + '</div><textarea id="wt1" class="wrta mlta" style="height:130px" spellcheck="false" autocomplete="off" placeholder="Write Task 1.1 here…"></textarea><div class="mlwc" id="wc1"></div>'
+      + '<div class="wrh" style="margin-top:14px">Task 1.2 · ' + MLWL.a12[2] + '</div><textarea id="wt2" class="wrta mlta" style="height:250px" spellcheck="false" autocomplete="off" placeholder="Write Task 1.2 here…"></textarea><div class="mlwc" id="wc2"></div>'
+      + (rewrite ? '<div class="wrh" style="margin-top:14px">Part 2 · ' + MLWL.a2[2] + '</div><textarea id="wt3" class="wrta mlta" style="height:380px" spellcheck="false" autocomplete="off"></textarea><div class="mlwc" id="wc3"></div>' : "");
+    var bar = rewrite ? '<button class="go" id="wsub" disabled>Check my rewrite</button><small id="whint"></small>'
+      : st === "p1" ? '<button class="go" id="wnext">Next part →</button><small id="whint">Part 1 closes when you press Next part. You cannot come back to it.</small>'
+      : '<button class="go" id="wsub">Submit my writing</button><small id="whint"></small>';
+    page(top("← Tests") + '<div class="rdh"><h2>✍️ Writing · Test ' + n + (rewrite ? " · rewrite" : st === "p1" ? " · Part 1" : " · Part 2") + '</h2>' + hlTip() + (rewrite ? "" : '<div class="rtm" id="rtm">⏱</div>') + '</div>'
+      + '<div class="rsp"><div class="rpn hlz" id="rdp">' + left + '</div><div class="rpn q" id="rdq">' + right + '</div></div><div class="rbar rbfix" style="max-width:none">' + bar + '</div>');
+    wide(true);
+    var tas = {a11: el("wt1"), a12: el("wt2"), a2: el("wt3")}, cn = {a11: "wc1", a12: "wc2", a2: "wc3"}, tm = null;
+    Object.keys(tas).forEach(function(k){ var ta = tas[k]; if (!ta) return; ta.value = a[k] || ""; ta.onpaste = function(e){ e.preventDefault(); }; ta.ondrop = function(e){ e.preventDefault(); }; ta.oncontextmenu = function(e){ e.preventDefault(); }; noPaste(ta);
+      ta.oninput = function(){ a[k] = ta.value; mlpCnt(cn[k], k, ta.value); if (rewrite) chk(); else { clearTimeout(tm); tm = setTimeout(function(){ mlpWState(n, function(x){ x.a = a; }); }, 300); } }; mlpCnt(cn[k], k, ta.value); });
+    function total(){ return mlpW(a.a11) + mlpW(a.a12) + mlpW(a.a2); }
+    function chk(){ var b = el("wsub"); if (!b) return; var same = rewrite && mlpJoin(a) === mlpJoin(rewrite.__orig || {}); b.disabled = total() < 40 || !!MLP_BUSY; }
+    el("cb").onclick = function(){ if (S.bt) clearInterval(S.bt); wide(false); mlpWState(n, function(x){ if (!rewrite) x.a = a; }); mlpMenu(); };
+    if (!rewrite){
+      function tk(){ var e = el("rtm"); if (!e){ clearInterval(S.bt); return; } var l = Math.round((w.endAt - Date.now()) / 1000); e.textContent = "⏱ " + mmss(Math.max(0, l)); e.classList.toggle("late", l <= 300); if (l <= 0){ clearInterval(S.bt); wide(false); mlpSubmit(n, W, a, true); } }
+      tk(); S.bt = setInterval(tk, 500);
+    }
+    if (el("wnext")){ var armed = false; el("wnext").onclick = function(){ if (!armed){ armed = true; el("wnext").textContent = "Sure? Press again to continue"; el("whint").textContent = "You will not be able to change Part 1 after this."; setTimeout(function(){ armed = false; if (el("wnext")) el("wnext").textContent = "Next part →"; }, 6000); return; }
+      mlpWState(n, function(x){ x.stage = "p2"; x.a = a; }); wide(false); mlpEdit(n, W); }; }
+    if (el("wsub")) el("wsub").onclick = function(){ if (S.bt) clearInterval(S.bt); wide(false); if (rewrite) mlpMark(n, W, a, rewrite.__prev); else mlpSubmit(n, W, a, false); };
+    if (rewrite) chk(); else if (el("wsub")){ var tt = function(){ el("wsub").disabled = total() < 40 && (w.endAt - Date.now()) > 0; }; tas.a2.addEventListener("input", tt); tt(); }
+    (tas.a11 || tas.a2).focus();
+  }
+  var MLP_BUSY = false;
+  function mlpSubmit(n, W, a, forced){
+    if (S.bt) clearInterval(S.bt);
+    mlpWState(n, function(x){ x.a = a; x.stage = "mark"; });
+    if (mlpJoin(a).replace(/TASK 1\.1:|TASK 1\.2:|PART 2:/g, "").trim().length < 20){ var d = mlpLoad(), t = mlpT(d, n); t.wr.att = [{a: a, ai: {scores: {ta: 0, cc: 0, gr: 0, lr: 0, total: 0}, good: [], fix: [], coach: {TA: ["You did not write enough to be marked. Next time write all three texts."], CC: [], GR: [], LR: []}, next: "Write all three texts."}}]; t.wr.stage = "fb"; mlpSave(d); return mlpFb(n, W); }
+    mlpMark(n, W, a, null);
+  }
+  function mlpAiCall(n, W, a, prev, hist){
+    var P = window.PORTAL; if (!P || !O || !O.tok || !window.AbortController) return Promise.resolve(null);
+    var ctl = new AbortController(), t = setTimeout(function(){ ctl.abort(); }, 95000);
+    return fetch(P.URL + "/functions/v1/essay-check", {method: "POST", signal: ctl.signal, headers: {"Content-Type": "application/json", "apikey": P.KEY},
+      body: JSON.stringify({tok: O.tok, u: "mlp" + n, track: "ml", kind: "mltest", tasks: W.tasks, topic: W.tasks.slice(0, 400), text: mlpJoin(a), units: [], prev: prev ? {text: mlpJoin(prev.a), scores: prev.ai.scores, nraw: prev.ai.nraw} : null, hist: hist})})
+      .then(function(r){ return r.json(); }).then(function(j){ clearTimeout(t); if (j && j.err === "wait") return {wait: j.wait || 60}; return j && j.ok && j.scores && !j.junk ? j : null; }).catch(function(){ clearTimeout(t); return null; });
+  }
+  function mlpMark(n, W, a, prev){
+    MLP_BUSY = true;
+    page(top("← Tests") + '<div class="hero"><h2>Marking your writing…</h2><p class="sub">This takes a minute or two. Please stay on this page. Your texts are saved.</p></div>'); el("cb").onclick = function(){ MLP_BUSY = false; mlpMenu(); };
+    var hist = []; (((mlpT(mlpLoad(), n).wr || {}).att) || []).forEach(function(x){ ((x.ai && x.ai.fix) || []).forEach(function(f){ if (f && f.bad && f.fix) hist.push({bad: f.bad, fix: f.fix}); }); });
+    mlpAiCall(n, W, a, prev, hist.slice(-40)).then(function(ai){
+      MLP_BUSY = false;
+      if (ai && ai.wait){ return mlpWait(n, W, a, prev, ai.wait); }
+      if (!ai){ page(top("← Tests") + '<div class="card warn"><h2>The marker did not answer</h2><p>Nothing is lost: your texts are saved. Press the button to try again.</p><div class="rbar"><button class="go" id="mrt">Try again</button></div></div>'); el("cb").onclick = mlpMenu; el("mrt").onclick = function(){ mlpMark(n, W, a, prev); }; return; }
+      var d = mlpLoad(), t = mlpT(d, n); t.wr = t.wr || {}; t.wr.att = t.wr.att || []; t.wr.att.push({a: a, ai: ai, at: Date.now()}); t.wr.stage = "fb"; mlpSave(d); mlpFb(n, W);
+    });
+  }
+  function mlpWait(n, W, a, prev, sec){
+    var until = Date.now() + sec * 1000;
+    page(top("← Tests") + '<div class="card warn"><h2>⏳ Your rewrite can be checked in <span id="mwt">' + mmss(sec) + '</span></h2><p>Use this time to read the feedback again and polish your texts. Your texts are saved.</p><div class="rbar"><button class="go" id="mrt" disabled>Check my rewrite</button></div></div>'); el("cb").onclick = function(){ if (S.bt) clearInterval(S.bt); mlpMenu(); };
+    if (S.bt) clearInterval(S.bt); S.bt = setInterval(function(){ var l = Math.round((until - Date.now()) / 1000); if (!el("mwt")){ clearInterval(S.bt); return; } el("mwt").textContent = mmss(Math.max(0, l)); if (l <= 0){ clearInterval(S.bt); el("mrt").disabled = false; } }, 500);
+    el("mrt").onclick = function(){ mlpMark(n, W, a, prev); };
+  }
+  function mlpFb(n, W){
+    var d = mlpLoad(), t = mlpT(d, n), att = (t.wr && t.wr.att) || [], best = null; att.forEach(function(x){ if (x.ai && (!best || x.ai.scores.total >= best.ai.scores.total)) best = x; });
+    if (!best) return mlpWr(n);
+    var ai = best.ai, s = ai.scores, a = best.a, tot = s.total, col = tot >= 65 ? "#12805c" : tot >= 51 ? "#3e63d8" : tot >= 36 ? "#d98e04" : "#c62828";
+    var crit = [["Task achievement", s.ta, 19], ["Coherence and cohesion", s.cc, 19], ["Grammar", s.gr, 19], ["Vocabulary", s.lr, 18]].map(function(c){ return '<div class="mlcr"><span>' + c[0] + '</span><i><u style="width:' + Math.round(100 * c[1] / c[2]) + '%"></u></i><b>' + c[1] + ' / ' + c[2] + '</b></div>'; }).join("");
+    var cc = ai.coach || {}, coach = ["TA", "CC", "GR", "LR"].map(function(k, i){ var L = (cc[k] || []); if (!L.length) return ""; return '<div class="mlcc"><h4>' + ["Task achievement", "Coherence and cohesion", "Grammar", "Vocabulary"][i] + '</h4><ul>' + L.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div>'; }).join("");
+    var fixes = (ai.fix || []).map(function(f){ var wh = a.a11 && a.a11.indexOf(f.bad) > -1 ? "Task 1.1" : a.a12 && a.a12.indexOf(f.bad) > -1 ? "Task 1.2" : a.a2 && a.a2.indexOf(f.bad) > -1 ? "Part 2" : ""; return '<div class="mlfx"><small>' + wh + '</small><div><u class="err">' + esc(f.bad) + '</u> → <span class="okfx">' + esc(f.fix) + '</span></div>' + (f.why ? '<p>' + esc(f.why) + '</p>' : "") + '</div>'; }).join("");
+    var canRw = att.length < 2, tm = att.length >= 2;
+    page(top("← Tests") + '<div class="hero"><h2>✍️ Your writing result · Test ' + n + '</h2></div><div class="wrap mlfb">'
+      + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * Math.round(100 * tot / 75)) + 'deg"><div><b>' + tot + '</b><small>of 75</small></div></div><p class="mlcen"><b>Level: ' + mlpLevel(tot) + '</b>' + (tot >= 51 ? " · you reached the B2 target (51)" : " · the B2 target is 51") + '</p>'
+      + '<div class="mlcrs">' + crit + '</div>'
+      + (ai.good && ai.good.length ? '<div class="mlcc good"><h4>What you did well</h4><ul>' + ai.good.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div>' : "")
+      + (ai.next ? '<div class="mlcc nx"><h4>Your most useful next step</h4><p>' + esc(ai.next) + '</p></div>' : "")
+      + coach + (fixes ? '<div class="mlcc"><h4>Your mistakes</h4>' + fixes + '</div>' : "")
+      + '<div class="rbar" style="margin-top:16px;justify-content:center;gap:12px;flex-wrap:wrap">'
+      + (canRw ? '<button class="go" id="mrw">✍️ Rewrite and improve (one chance)</button>' : '<span class="mlcen">The rewrite is used. Your best mark is kept.</span>')
+      + '<button class="go" id="mdone" style="background:#0f1c4d">Back to the tests</button></div></div>');
+    el("cb").onclick = mlpMenu; el("mdone").onclick = mlpMenu;
+    if (el("mrw")) el("mrw").onclick = function(){ var rw = {a11: a.a11, a12: a.a12, a2: a.a2}; Object.defineProperty(rw, "__orig", {value: a, enumerable: false}); Object.defineProperty(rw, "__prev", {value: best, enumerable: false}); mlpEdit(n, W, rw); };
   }
   function l4Intro(){
     var P = S.P, ie = S.L.track === "ie";
