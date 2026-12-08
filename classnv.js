@@ -443,11 +443,15 @@
 
   /* encrypted files: the server releases the key only to an allowed student who holds the unit's home key */
   function hex2b(h){ var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
-  function getFile(fid, plain){
+  function getFile(fid, plain, onp){
     if (!O.enc) return fetch(O.base + plain, {cache: "no-store"}).then(function(r){ if (!r.ok) throw 0; return r.arrayBuffer(); });
     return R("class_file", {tok: O.tok, fid: fid}).then(function(r){
       if (!r || !r.ok) throw 0;
-      return fetch(r.path, {cache: "no-store"}).then(function(x){ if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function(buf){
+      return fetch(r.path, {cache: "no-store"}).then(function(x){ if (!x.ok) throw 0;
+        if (!onp || !x.body || !x.body.getReader) return x.arrayBuffer();
+        var tot = +x.headers.get("content-length") || 0, rd = x.body.getReader(), parts = [], got = 0;
+        return (function pump(){ return rd.read().then(function(c){ if (c.done) { var out = new Uint8Array(got), o = 0; parts.forEach(function(p){ out.set(p, o); o += p.length; }); return out.buffer; } parts.push(c.value); got += c.value.length; try { onp(tot ? Math.min(99, Math.round(got * 100 / tot)) : -1, got); } catch (e) {} return pump(); }); })();
+      }).then(function(buf){
         var u = new Uint8Array(buf);
         return crypto.subtle.importKey("raw", hex2b(r.key), "AES-GCM", false, ["decrypt"]).then(function(k){ return crypto.subtle.decrypt({name: "AES-GCM", iv: u.slice(0, 12)}, k, u.slice(12)); });
       });
@@ -875,8 +879,20 @@
     [].forEach.call(document.querySelectorAll(".mlpr:not([disabled])"), function(b){ b.onclick = function(){ var n = +b.getAttribute("data-t"), s = b.getAttribute("data-s"); if (s === "lis") mlpLis(n); else if (s === "rd") mlpRd(n); else mlpWr(n); }; });
   }
   function mlpAudio(n){
-    S.au = S.au || {}; var k = "mp" + n + "_a"; if (S.au[k]) return Promise.resolve(S.au[k]);
-    return getFile(k, "mp" + n + ".mp3").then(function(b){ return (S.au[k] = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"}))); });
+    S.au = S.au || {}; S.aup = S.aup || {}; S.apg = S.apg || {}; var k = "mp" + n + "_a";
+    if (S.au[k]) return Promise.resolve(S.au[k]);
+    if (S.aup[k]) return S.aup[k];
+    S.apg[k] = 0;
+    S.aup[k] = getFile(k, "mp" + n + ".mp3", function(p){ S.apg[k] = p; }).then(function(b){ S.apg[k] = 100; return (S.au[k] = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"}))); }).catch(function(e){ S.aup[k] = null; S.apg[k] = -2; throw e; });
+    return S.aup[k];
+  }
+  /* a small badge so students can SEE the recording loading (it is a big file), with a retry if it fails */
+  function mlpAudioBadge(n, box){
+    var b = document.createElement("div"); b.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9500;background:#0b1f4d;color:#fff;padding:9px 18px;border-radius:22px;font:700 14px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3);max-width:92%;text-align:center";
+    box.appendChild(b); var k = "mp" + n + "_a", iv = null;
+    function go(){ mlpAudio(n).then(function(){ b.textContent = "✔ Audio is ready"; b.style.background = "#0b7a66"; clearInterval(iv); setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 4000); }, function(){ clearInterval(iv); b.style.background = "#b42318"; b.style.cursor = "pointer"; b.textContent = "Audio could not load. Tap here to try again."; b.onclick = function(){ b.style.cursor = ""; b.onclick = null; b.style.background = "#0b1f4d"; b.textContent = "Loading the audio…"; tick(); go(); }; }); }
+    function tick(){ clearInterval(iv); iv = setInterval(function(){ var p = (S.apg || {})[k]; if (p > 0) b.textContent = "Loading the audio… " + p + "%  (please wait, the recording is long)"; else if (p === -1) b.textContent = "Loading the audio… (please wait)"; }, 400); }
+    b.textContent = "Loading the audio… (please wait, the recording is long)"; tick(); go();
   }
   function mlpJson(fid, plain){ return getFile(fid, plain).then(function(b){ return JSON.parse(new TextDecoder().decode(b)); }); }
   function mlpBox(){ var box = document.createElement("div"); box.id = "mxroot"; box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;overflow:auto;background:#fff;-webkit-overflow-scrolling:touch"; document.body.appendChild(box); return box; }
@@ -893,7 +909,7 @@
         onRetake: function(){ var d = mlpLoad(), t = mlpT(d, n); if (t.lis){ t.lis.retook = true; mlpSave(d); } },
         onExit: function(){ mlpMenu(); }});
       S.mx = X;
-      if (t0.res && t0.res.rows) X.showResult(t0.res, t0.retook); else X.start();
+      if (t0.res && t0.res.rows) X.showResult(t0.res, t0.retook); else { mlpAudioBadge(n, box); X.start(); }
     }).catch(mlpFail);
   }
   function mlpRd(n){
