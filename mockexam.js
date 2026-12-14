@@ -256,8 +256,8 @@ function MockExam(cfg){
     S.part = S.part || 0; var started = false;
     setHTML(topbar("Audio not started") + '<div class="wrap" id="pg"></div>' + gateHtml(["Stage 2 · the exam", "You will hear the recording <b>once</b>. There is no pause, no rewind and no position bar, exactly like the real test. Move between the section pages whenever you like while it plays.<br><br><b>Press Start when you are ready.</b>"]));
     drawPageIE();
-    $("gstart").onclick = function(){ $("gate").classList.add("hide"); recUrl(0).then(function(u){ A = new Audio(u); started = true; setSt("Audio playing"); A.onended = function(){ setSt("Audio finished: check your answers"); endCheck(cfg.endCheck || 120); };
-      A.onerror = function(){ setSt("Audio problem: press F5 and continue"); }; var p = A.play(); if (p && p.catch) p.catch(function(){ $("gate").classList.remove("hide"); }); }); };
+    $("gstart").onclick = function(){ $("gate").classList.add("hide"); setSt("Loading the audio… please wait"); recUrl(0).then(function(u){ A = new Audio(u); started = true; setSt("Audio playing"); A.onended = function(){ setSt("Audio finished: check your answers"); endCheck(cfg.endCheck || 120); };
+      A.onerror = function(){ setSt("Audio problem: press F5 and continue"); }; var p = A.play(); if (p && p.catch) p.catch(function(){ $("gate").classList.remove("hide"); }); }, function(){ setSt("Audio could not load. Press Start to try again."); $("gate").classList.remove("hide"); }); };
   }
   function setSt(t){ var e = $("mxst"); if (e) e.textContent = t; }
   function drawPageIE(){

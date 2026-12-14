@@ -445,17 +445,26 @@
   function hex2b(h){ var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
   function getFile(fid, plain, onp){
     if (!O.enc) return fetch(O.base + plain, {cache: "no-store"}).then(function(r){ if (!r.ok) throw 0; return r.arrayBuffer(); });
-    return R("class_file", {tok: O.tok, fid: fid}).then(function(r){
-      if (!r || !r.ok) throw 0;
-      return fetch(r.path, {cache: "no-store"}).then(function(x){ if (!x.ok) throw 0;
-        if (!onp || !x.body || !x.body.getReader) return x.arrayBuffer();
-        var tot = +x.headers.get("content-length") || 0, rd = x.body.getReader(), parts = [], got = 0;
-        return (function pump(){ return rd.read().then(function(c){ if (c.done) { var out = new Uint8Array(got), o = 0; parts.forEach(function(p){ out.set(p, o); o += p.length; }); return out.buffer; } parts.push(c.value); got += c.value.length; try { onp(tot ? Math.min(99, Math.round(got * 100 / tot)) : -1, got); } catch (e) {} return pump(); }); })();
-      }).then(function(buf){
-        var u = new Uint8Array(buf);
-        return crypto.subtle.importKey("raw", hex2b(r.key), "AES-GCM", false, ["decrypt"]).then(function(k){ return crypto.subtle.decrypt({name: "AES-GCM", iv: u.slice(0, 12)}, k, u.slice(12)); });
+    function once(){
+      return R("class_file", {tok: O.tok, fid: fid}).then(function(r){
+        if (!r || !r.ok) throw 0;
+        var ac = (onp && window.AbortController) ? new AbortController() : null, wd = null, dead = false;
+        function kick(){ if (!ac) return; clearTimeout(wd); wd = setTimeout(function(){ dead = true; try { ac.abort(); } catch (e) {} }, 25000); }
+        kick();
+        return fetch(r.path, ac ? {cache: "no-store", signal: ac.signal} : {cache: "no-store"}).then(function(x){ if (!x.ok) throw 0;
+          if (!onp || !x.body || !x.body.getReader) return x.arrayBuffer();
+          var tot = +x.headers.get("content-length") || 0, rd = x.body.getReader(), parts = [], got = 0;
+          return (function pump(){ return rd.read().then(function(c){ if (c.done) { var out = new Uint8Array(got), o = 0; parts.forEach(function(p){ out.set(p, o); o += p.length; }); return out.buffer; } kick(); parts.push(c.value); got += c.value.length; try { onp(tot ? Math.min(99, Math.round(got * 100 / tot)) : -1, got); } catch (e) {} return pump(); }); })();
+        }).then(function(buf){ clearTimeout(wd); return buf; }, function(e){ clearTimeout(wd); throw e; }).then(function(buf){
+          var u = new Uint8Array(buf);
+          return crypto.subtle.importKey("raw", hex2b(r.key), "AES-GCM", false, ["decrypt"]).then(function(k){ return crypto.subtle.decrypt({name: "AES-GCM", iv: u.slice(0, 12)}, k, u.slice(12)); });
+        });
       });
-    });
+    }
+    if (!onp) return once();
+    /* big files: if the download freezes for 25 s it is dropped and started again (up to 4 tries) */
+    var tries = 0;
+    return (function go(){ return once().catch(function(e){ if (++tries >= 4) throw e; try { onp(0, 0); } catch (x) {} return new Promise(function(ok){ setTimeout(ok, 1500); }).then(go); }); })();
   }
   function audioUrl(ex){
     S.au = S.au || {}; if (S.au[ex.audio]) return Promise.resolve(S.au[ex.audio]);
