@@ -63,7 +63,8 @@ var CSS = ''
 + '.mx.hc1,.mx.hc1 .rdl,.mx.hc1 .rdr,.mx.hc1 .mc,.mx.hc1 .rdtop,.mx.hc1 .rdbot,.mx.hc1 .box,.mx.hc1 .blk,.mx.hc1 .rdl .tx{background:#000!important;color:#ffeb3b!important;border-color:#ffeb3b!important}.mx.hc2,.mx.hc2 .rdl,.mx.hc2 .rdr,.mx.hc2 .mc,.mx.hc2 .rdtop,.mx.hc2 .rdbot,.mx.hc2 .box,.mx.hc2 .blk,.mx.hc2 .rdl .tx{background:#fffbd0!important;color:#000!important}'
 + '.mx.hc1 .qh,.mx.hc1 .top{background:#222!important}.mx.hc1 input.bl,.mx.hc1 select{background:#111!important;color:#ffeb3b!important}.mx .nts{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}'
 + '@media(max-width:820px){.mx .rdmain{flex-direction:column}.mx .rdl{flex:1 1 auto;border-right:0;display:none}.mx .rdr{display:none}.mx .rdmain.sl .rdl{display:block}.mx .rdmain.sr .rdr{display:block}.mx .rdres{display:none}.mx .rdsw{display:flex;gap:6px;width:100%}.mx .rdsw button{flex:1}.mx .rdsingle .rdr{display:block}}'
-+ '.mx .hide{display:none!important}';
++ '.mx .hide{display:none!important}'
++ '.mx .lk{opacity:.6;background:#eaf6ef!important;border-radius:8px}.mx .lk input:disabled,.mx .lk select:disabled{cursor:not-allowed}.mx .nav button.lkn{background:#cfe9db;border-color:#9ad8c2;color:#2b6b58}.mx .lkb{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:30;background:#12805c;color:#fff;font-weight:700;font-size:13.5px;border-radius:999px;padding:8px 18px;box-shadow:0 6px 18px rgba(18,128,92,.4);pointer-events:none;max-width:92vw;text-align:center';
 
 function MockExam(cfg){
   var R = cfg.root, ie = cfg.track === "ie", one = ie || !!cfg.single, rd = cfg.kind === "read", WORD = rd ? "reading" : "listening", S = {stage: "intro", part: 0, ans: {}, notes: {}, rec: 0, done: false, endedAt: 0, result: null};
@@ -152,7 +153,24 @@ function MockExam(cfg){
   cfg.parts.forEach(function(p){ blocksHtml(p.blocks); (String(p.passage || "").match(/\{\{\d+\}\}/g) || []).forEach(function(m){ lab(+m.replace(/\D/g, ""), "Gap " + m.replace(/\D/g, "") + " in the text"); }); });
 
   /* ---------- answers ---------- */
+  /* retake with 5 or fewer mistakes: the same exam, but only the missed questions are open; the correct answers stay locked (and counted) */
+  function lockSet(res){
+    var bad = res.rows.filter(function(r){ return !r.ok; });
+    if (!bad.length || bad.length > 5) return null;
+    var L = {}; res.rows.forEach(function(r){ if (r.ok) L[r.n] = 1; }); return L;
+  }
+  function applyLock(root){
+    if (!S.lock) return;
+    var nOpen = N.filter(function(n){ return !S.lock[n]; }).length;
+    function locked(n){ return !!S.lock[n]; }
+    [].forEach.call(root.querySelectorAll("input.bl,select[data-n],input[type=radio][data-n]"), function(i){ var n = +i.getAttribute("data-n"); if (locked(n)){ i.disabled = true; var h = i.closest(".mc,.row,.tw") || i.parentNode; if (h && h.classList) h.classList.add("lk"); } });
+    [].forEach.call(root.querySelectorAll("input[type=checkbox][data-g]"), function(i){ var g2 = i.getAttribute("data-g"), ns = N.filter(function(n){ var k = K[n]; return k.multi === g2 || k.m1 === g2; }); if (ns.length && ns.every(locked)){ i.disabled = true; var h = i.closest(".mc"); if (h) h.classList.add("lk"); } });
+    [].forEach.call(root.querySelectorAll(".nav button[data-q]"), function(b){ if (locked(+b.getAttribute("data-q"))) b.classList.add("lkn"); });
+    var m = root.closest ? root.closest(".mx") || R.querySelector(".mx") : R.querySelector(".mx");
+    if (m && !m.querySelector(".lkb")){ var d = document.createElement("div"); d.className = "lkb"; d.innerHTML = "🔒 Retake: only your " + nOpen + " mistake" + (nOpen === 1 ? "" : "s") + " are open. Your correct answers are locked."; m.appendChild(d); }
+  }
   function wire(root){
+    applyLock(root);
     [].forEach.call(root.querySelectorAll("input.bl"), function(i){ i.oninput = function(){ S.ans[+i.getAttribute("data-n")] = i.value; refreshNav(); save(); }; });
     [].forEach.call(root.querySelectorAll('input[type=radio]'), function(i){ i.onchange = function(){ S.ans[+i.getAttribute("data-n")] = i.value; refreshNav(); save(); }; });
     [].forEach.call(root.querySelectorAll("select[data-n]"), function(i){ i.onchange = function(){ S.ans[+i.getAttribute("data-n")] = i.value; refreshNav(); save(); }; });
@@ -371,15 +389,15 @@ function MockExam(cfg){
   }
   /* 1. only the mark, and one optional retake (the same exam once more, best mark counts) */
   function score(res){
-    var pct = Math.round(100 * res.score / res.total), col = pct >= 80 ? "#12805c" : pct >= 60 ? "#d98e04" : "#c62828", can = !S.retook;
+    var pct = Math.round(100 * res.score / res.total), col = pct >= 80 ? "#12805c" : pct >= 60 ? "#d98e04" : "#c62828", can = !S.retook, LK = lockSet(res), nb = res.total - res.score;
     setHTML(topbar("Result") + '<div class="wrap"><h1 style="text-align:center">Your ' + WORD + ' result</h1>'
       + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
       + '<div class="sum"><div class="cd"><b>' + pct + '%</b><small>correct</small></div>' + (ie && res.total === 40 ? '<div class="cd"><b>' + (rd ? rband(res.score) : band(res.score)) + '</b><small>estimated band</small></div>' : '') + res.parts.map(function(p){ return '<div class="cd"><b>' + p.g + ' / ' + p.n + '</b><small>' + esc(p.t) + '</small></div>'; }).join("") + '</div>'
-      + (can ? '<div style="text-align:center;margin:22px 0 8px"><p class="mut" style="margin:0 0 10px">You have <b>one</b> chance to take the exam again before you see the explanations. Your best mark counts.</p><div style="margin-bottom:8px"><span style="display:inline-block;background:#ffd84d;color:#3b2d00;font-weight:800;font-size:13px;letter-spacing:.3px;border-radius:999px;padding:5px 14px;box-shadow:0 2px 8px rgba(255,190,0,.5)">⭐ TEACHER RECOMMENDS</span></div><button class="go" id="mxrt" style="font-size:19px;padding:15px 34px;background:#12805c;box-shadow:0 6px 18px rgba(18,128,92,.4)">🔥 Retake the exam and beat my score</button></div>'
-        + '<div style="text-align:center;margin-top:26px"><button id="mxmv" style="background:none;border:0;color:#8a94ab;font-size:12px;text-decoration:underline;cursor:pointer">No retake: move on and see the explanations</button></div>'
+      + (can ? '<div style="text-align:center;margin:22px 0 8px"><p class="mut" style="margin:0 0 10px">' + (LK ? 'You have <b>one</b> chance to fix your <b>' + nb + ' mistake' + (nb === 1 ? '' : 's') + '</b> before you see the explanations. It is the same exam: your correct answers stay locked and only the questions you missed are open. Your best mark counts.' : 'You have <b>one</b> chance to take the exam again before you see the explanations. It is the same exam, the same questions. Your best mark counts.') + '</p><div style="margin-bottom:8px"><span style="display:inline-block;background:#ffd84d;color:#3b2d00;font-weight:800;font-size:13px;letter-spacing:.3px;border-radius:999px;padding:5px 14px;box-shadow:0 2px 8px rgba(255,190,0,.5)">⭐ TEACHER RECOMMENDS</span></div><button class="go" id="mxrt" style="font-size:19px;padding:15px 34px;background:#12805c;box-shadow:0 6px 18px rgba(18,128,92,.4)">' + (LK ? '🔥 Fix my ' + nb + ' mistake' + (nb === 1 ? '' : 's') + ' and beat my score' : '🔥 Retake the exam and beat my score') + '</button></div>'
+        + '<div style="text-align:center;margin-top:26px"><button id="mxmv" style="background:none;border:0;color:#5f6b8a;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;padding:6px 10px">No retake: move on and see the explanations</button></div>'
         : '<div style="text-align:center;margin:22px 0 8px"><p class="mut">The retake is used. Your best mark is kept.</p><button class="go" id="mxmv">See the explanations →</button></div>') + '</div>');
     $("mxmv").onclick = function(){ if (can){ S.retook = true; try { cfg.onRetake && cfg.onRetake(); } catch (e) {} } explain(res); };
-    if ($("mxrt")) $("mxrt").onclick = function(){ S.retook = true; S.ans = {}; S.done = false; S.endedAt = 0; try { cfg.onRetake && cfg.onRetake(); } catch (e) {} exam(); };
+    if ($("mxrt")) $("mxrt").onclick = function(){ S.retook = true; var keep = {}; S.lock = LK; if (LK){ res.rows.forEach(function(r){ if (LK[r.n]){ var k = K[r.n], mk = k.m1 ? "m" + k.m1 : k.multi ? "m" + k.multi : null; if (mk){ if (S.ans[mk] != null) keep[mk] = S.ans[mk]; } else if (S.ans[r.n] != null) keep[r.n] = S.ans[r.n]; } }); } S.ans = keep; if (LK){ var fo = N.filter(function(n){ return !LK[n]; })[0]; cfg.parts.forEach(function(pp, i){ if (pp.qs.indexOf(fo) > -1) S.part = i; }); } else S.part = 0; S.done = false; S.endedAt = 0; try { cfg.onRetake && cfg.onRetake(); } catch (e) {} exam(); };
   }
   /* 2. the explanations, then the way on */
   function explain(res){
@@ -407,7 +425,7 @@ function MockExam(cfg){
   GR.forEach(function(g2){ g2.forEach(function(n){ K[n].multi = g2.join("-"); K[n].group = g2; }); });
   cfg.parts.forEach(function(p){ if (!p.qs){ p.qs = []; (JSON.stringify(p.passage || "").match(/\{\{\d+\}\}/g) || []).forEach(function(x){ p.qs.push(+x.replace(/\D/g, "")); });
     p.blocks.forEach(function(b){ var m = JSON.stringify(b).match(/\{\{\d+\}\}/g) || []; m.forEach(function(x){ p.qs.push(+x.replace(/\D/g, "")); }); if (b.n && !Array.isArray(b.n)) p.qs.push(b.n); if (b.n && Array.isArray(b.n)) b.n.forEach(function(n){ p.qs.push(n); }); if (b.r && b.t === "match") b.r.forEach(function(r){ p.qs.push(r[0]); }); }); p.qs = p.qs.filter(function(n, i, arr){ return typeof n === "number" && K[n] && arr.indexOf(n) === i; }); p.qs.sort(function(a, b){ return a - b; }); } });
-  return {start: intro, resumeExam: function(best, retook, rs){ S.done = false; if (best){ S.best = best; S.result = best; } S.retook = !!retook; S.ans = rs.ans || {}; S.part = rs.part || 0; S.resumeEnd = rs.endAt || 0; examRD(); }, state: S, destroy: function(){ try { clearT(); stopAudio(); } catch (x) {} }, showResult: function(r, retook, explainNow){ S.done = true; S.result = r; S.best = r; S.retook = !!retook; S.stage = "result"; result(r, explainNow); }, skip: function(){ if (A && A.duration && isFinite(A.duration)) A.currentTime = Math.max(0, A.duration - 4); }};
+  return {start: intro, resumeExam: function(best, retook, rs){ S.done = false; if (best){ S.best = best; S.result = best; } S.retook = !!retook; S.lock = (retook && best && best.rows) ? lockSet(best) : null; S.ans = rs.ans || {}; S.part = rs.part || 0; S.resumeEnd = rs.endAt || 0; examRD(); }, state: S, destroy: function(){ try { clearT(); stopAudio(); } catch (x) {} }, showResult: function(r, retook, explainNow){ S.done = true; S.result = r; S.best = r; S.retook = !!retook; S.stage = "result"; result(r, explainNow); }, skip: function(){ if (A && A.duration && isFinite(A.duration)) A.currentTime = Math.max(0, A.duration - 4); }};
 }
 g.MockExam = MockExam;
 })(window);
