@@ -49,6 +49,7 @@ var CSS = ''
 + '.mx .ring{width:150px;height:150px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--c) var(--a),#e6eaf3 0)}.mx .ring>div{width:118px;height:118px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.mx .ring b{font-size:30px}.mx .ring small{color:var(--mut)}'
 + '.mx .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}.mx .sum .cd{text-align:center}.mx .sum .cd b{font-size:22px;margin:0}'
 + '.mx .rv{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}.mx .rv.g{border-left:6px solid var(--ok)}.mx .rv.b{border-left:6px solid var(--bad)}.mx .rv .h{display:flex;gap:10px;padding:9px 12px;align-items:flex-start}.mx .rv .h b.n{min-width:28px}.mx .rv .h span{flex:1}.mx .rv .d{padding:2px 12px 12px 50px;font-size:14px;line-height:1.5}.mx .rv s{color:var(--bad)}.mx .rv strong{color:var(--ok)}'
++ '.mx .otx{color:#44506f;font-size:13px}.mx .wy{background:#eef4ff;border-left:4px solid #3e63d8;border-radius:8px;padding:9px 12px;margin-top:8px;font-size:14.5px;line-height:1.55}.mx .wy b{display:block;margin-bottom:3px;color:#1d3d9c}.mx .wy.uz{background:#eefaf2;border-left-color:#2fa365}.mx .wy.uz b{color:#0b5d33}'
 + '.mx .hlg{background:#3fcf60;color:#04210d;border-radius:3px;box-shadow:0 0 0 1px #2fb350;cursor:pointer;padding:0 1px}.mx .hltip{font-size:12px;color:#5a6685;margin:6px 0 0}.mx .ev{background:#fff8dc;border-radius:8px;padding:8px 12px;margin-top:6px;font-style:italic}.mx .ev button{margin-left:8px;font-style:normal}'
 + '.mx .rvp{position:sticky;top:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mx .rvp audio{flex:1;min-width:240px}'
 + '.mx .modal{position:fixed;inset:0;background:rgba(10,20,50,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}.mx .modal>div{background:#fff;border-radius:14px;padding:22px 24px;max-width:460px}'
@@ -191,6 +192,17 @@ function MockExam(cfg){
   }
 
   /* ---------- marking ---------- */
+  /* the text behind a letter answer (multiple choice option or matching box item), for the explanations */
+  function optText(n, L){
+    if (!L || !/^[A-Z]$/.test(L)) return "";
+    var out = "";
+    cfg.parts.forEach(function(p){ var box = null; p.blocks.forEach(function(b){
+      if (b.t === "box") box = b.i;
+      if (b.t === "mc" && b.n === n && b.o){ var i = L.charCodeAt(0) - 65; if (b.o[i] != null) out = String(b.o[i]); }
+      if (b.t === "match" && box && (b.r || []).some(function(r){ return r[0] === n; })){ box.forEach(function(it){ if (it[0] === L) out = String(it[1]); }); }
+    }); });
+    return out;
+  }
   function mark(){
     var rows = [], tot = 0, parts = cfg.parts.map(function(p){ return {t: p.title, g: 0, n: p.qs.length}; });
     var seen = {};
@@ -210,7 +222,7 @@ function MockExam(cfg){
       }
       var pi = -1; cfg.parts.forEach(function(p, i){ if (p.qs.indexOf(n) > -1) pi = i; });
       if (ok){ tot++; if (pi > -1) parts[pi].g++; }
-      rows.push({n: n, ok: ok, said: said, right: right, text: labels[n] || ("Question " + n), ev: k.ev, t: k.t, rec: k.rec});
+      rows.push({n: n, ok: ok, said: said, right: right, text: labels[n] || ("Question " + n), ev: k.ev, t: k.t, rec: k.rec, why: k.why, uz: k.uz, saidT: optText(n, said), rightT: optText(n, k.a[0])});
     });
     return {rows: rows, score: tot, total: N.length, parts: parts};
   }
@@ -407,8 +419,10 @@ function MockExam(cfg){
     function list(){
       return res.rows.filter(function(r){ return filt === "all" || !r.ok; }).map(function(r){
         return '<div class="rv ' + (r.ok ? "g" : "b") + '"><div class="h"><b class="n">' + r.n + '</b><span>' + esc(r.text) + '</span><i>' + (r.ok ? "✔" : "✖") + '</i></div><div class="d">'
-          + (r.ok ? 'Your answer: <strong>' + esc(r.said) + '</strong>' : 'You wrote: <s>' + esc(r.said || "(empty)") + '</s> &nbsp; Correct: <strong>' + esc(r.right) + '</strong>')
-          + (r.ev ? '<div class="ev">' + (rd ? "📖" : "🎧") + ' “' + esc(r.ev) + '”' + (r.t != null && one ? ' <button class="pill" data-seek="' + r.t + '">▶ ' + mmss(r.t) + '</button>' : '') + '</div>' : '') + '</div></div>'; }).join("");
+          + (r.ok ? 'Your answer: <strong>' + esc(r.said) + '</strong>' : 'You wrote: <s>' + esc(r.said || "(empty)") + '</s>' + (r.saidT ? ' <span class="otx">“' + esc(r.saidT) + '”</span>' : '') + '<br>Correct: <strong>' + esc(r.right) + '</strong>' + (r.rightT ? ' <span class="otx">“' + esc(r.rightT) + '”</span>' : ''))
+          + (r.ev ? '<div class="ev">' + (rd ? "📖" : "🎧") + ' “' + esc(String(r.ev).replace(/^[“"]+|[”"]+$/g, "")) + '”' + (r.t != null && one ? ' <button class="pill" data-seek="' + r.t + '">▶ ' + mmss(r.t) + '</button>' : '') + '</div>' : '')
+          + (!r.ok && r.why ? '<div class="wy"><b>🔍 Why the answer is “' + esc(r.right) + '”</b>' + esc(r.why) + '</div>' : '')
+          + (!r.ok && r.uz ? '<div class="wy uz"><b>🇺🇿 Tushuntirish</b>' + esc(r.uz) + '</div>' : '') + '</div></div>'; }).join("");
     }
     setHTML(topbar("Explanations") + '<div class="wrap"><h1 style="text-align:center">Explanations</h1>'
       + '<div class="ring" style="--c:' + col + ';--a:' + (3.6 * pct) + 'deg"><div><b>' + res.score + '</b><small>of ' + res.total + '</small></div></div>'
