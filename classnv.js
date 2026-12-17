@@ -789,6 +789,13 @@
     try { localStorage.setItem(mockKey(), JSON.stringify(sv)); } catch (e) {}
     flushLog("lis", {prog4: sv});
   }
+  /* while the listening exam runs, the answers, the notes and the place reached are kept on this device and on the server, so a power cut brings the student back to the same recording with the same answers */
+  function lmStore(d, now){
+    d.sig = "lismock"; d.lm = 1; d.at = Date.now();
+    try { localStorage.setItem(dKey("lis"), JSON.stringify(d)); } catch (e) {}
+    if (now || !S.dsrv || Date.now() - S.dsrv > 8000){ S.dsrv = Date.now(); flushLog("lis", {draft: d}); }
+  }
+  function lmSave(st){ if (!st || (st.stage !== "exam" && st.stage !== "notes")) return; lmStore({stage: st.stage, part: st.part || 0, rec: st.rec || 0, ans: st.ans || {}, notes: st.notes || {}}); }
   function mockFinish(res){
     clearDrafts("lis"); S.lisAccMock = Math.round(100 * res.score / Math.max(1, res.total));
     flushLog("lis", {done: true, acc: S.lisAccMock, prog: null, prog4: null, draft: null});
@@ -809,9 +816,10 @@
       var box = document.createElement("div"); box.id = "mxroot"; box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;overflow:auto;background:#fff;-webkit-overflow-scrolling:touch"; document.body.appendChild(box);
       var X = MockExam({root: box, track: D.track, unit: u, title: D.title, heading: D.heading, sub: D.sub, interval: 10, key: D.key, groups: D.groups, parts: D.parts,
         recordings: D.audio.map(function(a){ return {load: function(){ return mockAudio(a); }}; }),
-        retake: true, onBack: function(){ hub(); }, onDone: mockSave, onRetake: mockRetake, onExit: mockFinish});
+        retake: true, onBack: function(){ hub(); }, onSave: lmSave, onDone: mockSave, onRetake: mockRetake, onExit: mockFinish});
       S.mx = X;
-      if (sv && sv.res && sv.res.rows) X.showResult(sv.res, sv.retook); else X.start();
+      var dr = stDone("lis") ? null : loadDraft("lis"); if (dr && !dr.lm) dr = null;
+      if (sv && sv.res && sv.res.rows) X.showResult(sv.res, sv.retook); else if (dr && dr.at > Date.now() - 6 * 3600 * 1000) X.resumeListen(dr); else X.start();
     }).catch(function(){ page(top() + '<div class="card warn"><h2>This mock is not ready yet</h2><p>Please ask your teacher.</p></div>'); el("cb").onclick = hub; });
   }
 
@@ -2054,10 +2062,24 @@ function NNTcoach(text, r, o){
     var a = null; try { a = JSON.parse(localStorage.getItem(progKey()) || "null"); } catch (e) {}
     var b = S.prog0 && S.prog0[S.unit]; if (b && (!a || (b.at || 0) > (a.at || 0))) a = b; return a;
   }
-  function flushLog(st, detail){
-    var k = S.unit + ":" + st, a = S.pend[k] || 0; if (!a && !detail) return; S.pend[k] = 0;
-    try { Promise.resolve(R("nv_class_log", {tok: O.tok, u: S.unit, stage: st, add_secs: a, detail: detail || null})).then(function(r){ if (r && r.secs != null) S.srv[k] = r.secs; }, function(){ S.pend[k] = (S.pend[k] || 0) + a; }); } catch (x) {}
+  /* a finished step (done / ok) that the server did not confirm is kept on this device and resent until it is saved, so a refused or lost save can never silently cancel a step */
+  function pdKey(){ return "nnt_clspd_" + ((O && O.name) || ""); }
+  function pdLoad(){ try { var d = JSON.parse(localStorage.getItem(pdKey()) || "{}"); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } }
+  function pdSave(d){ try { localStorage.setItem(pdKey(), JSON.stringify(d)); } catch (e) {} }
+  function pdAdd(u, st, detail){ var d = pdLoad(); var k = u + ":" + st; d[k] = Object.assign(d[k] || {}, detail); pdSave(d); }
+  function pdDel(u, st){ var d = pdLoad(); delete d[u + ":" + st]; pdSave(d); }
+  function pdFlush(){
+    if (!O || !O.tok) return Promise.resolve();
+    var d = pdLoad(), ks = Object.keys(d).sort(function(a, b){ var x = a.split(":"), y = b.split(":"), o = {lis: 0, read: 1, write: 2}; return (+x[0] - +y[0]) || (o[x[1]] - o[y[1]]); }), chain = Promise.resolve();
+    ks.forEach(function(k){ var x = k.split(":"), u = +x[0], st = x[1]; chain = chain.then(function(){ return Promise.resolve(R("nv_class_log", {tok: O.tok, u: u, stage: st, add_secs: 0, detail: d[k]})).then(function(r){ if (r && r.ok) pdDel(u, st); }, function(){}); }); });
+    return chain;
   }
+  function flushLog(st, detail){
+    var u = S.unit, k = u + ":" + st, a = S.pend[k] || 0; if (!a && !detail) return; S.pend[k] = 0;
+    var fin = !!(detail && (detail.done || detail.ok === true)); if (fin) pdAdd(u, st, detail);
+    try { Promise.resolve(R("nv_class_log", {tok: O.tok, u: u, stage: st, add_secs: a, detail: detail || null})).then(function(r){ if (r && r.secs != null) S.srv[k] = r.secs; if (fin && r && r.ok) pdDel(u, st); }, function(){ S.pend[k] = (S.pend[k] || 0) + a; }); } catch (x) {}
+  }
+  if (!window.__nvPd){ window.__nvPd = setInterval(function(){ try { if (O && O.tok && Object.keys(pdLoad()).length) pdFlush(); } catch (e) {} }, 25000); }
   function stageSecs(st){ var k = S.unit + ":" + st; return Math.max(S.tm[k] || 0, S.srv[k] || 0); }
   /* true = may finish. Otherwise shows the "keep going" screen */
   /* minutes still missing before a stage may be finished (shown the same way as on the "Not so fast" screen) */
@@ -2233,7 +2255,7 @@ function NNTcoach(text, r, o){
   function unitDone(){
     S.cur = null;
     var go = function(){ unitShow(); };
-    try { Promise.resolve(R("nv_class_done", {tok: O.tok, u: S.unit})).then(function(r){
+    try { pdFlush().then(function(){ return R("nv_class_done", {tok: O.tok, u: S.unit}); }).then(function(r){
       if (r && r.err === "notready"){
         var nm = (r.need || []).map(function(k){ return SNAME[k] || k; }).join(", ");
         page(top() + '<div class="brk"><div class="bk"><div class="be">⏳</div><h1 class="bh">Almost there</h1><p class="sub">Your class key is waiting for more work on: <b>' + esc(nm) + '</b>. Go back and spend more time on it, then finish again.</p></div><button class="go" id="nrb" style="margin-top:20px">Back to my unit →</button></div>');
